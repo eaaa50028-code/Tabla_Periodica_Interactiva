@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tabla Periódica Interactiva de los Elementos - Explorador químico moderno con visualización de datos, modelos atómicos y búsqueda en tiempo real.">
+  <title>Tabla Periódica Interactiva | Explorador Químico Moderno</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       VARIABLES Y SISTEMA DE DISEÑO
+       ========================================================================== */
+    :root {
+      --bg-dark: #070b13;
+      --bg-surface: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.7);
+      --bg-card-hover: rgba(51, 65, 85, 0.85);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(255, 255, 255, 0.2);
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      /* Categorías de Elementos (Paleta HSL Neón Suave) */
+      --cat-nonmetal: #38bdf8;          /* No metales reactivos */
+      --cat-noble-gas: #c084fc;         /* Gases nobles */
+      --cat-alkali-metal: #f87171;      /* Metales alcalinos */
+      --cat-alkaline-earth: #fb923c;    /* Alcalinotérreos */
+      --cat-metalloid: #2dd4bf;         /* Metaloides */
+      --cat-halogen: #a3e635;           /* Halógenos */
+      --cat-transition-metal: #facc15;  /* Metales de transición */
+      --cat-post-transition: #60a5fa;   /* Metales posteriores a la transición */
+      --cat-lanthanide: #f472b6;        /* Lantánidos */
+      --cat-actinide: #fb7185;          /* Actínidos */
+      --cat-unknown: #94a3b8;           /* Desconocidos / Sintéticos */
+
+      /* Bloques s, p, d, f */
+      --block-s: #f87171;
+      --block-p: #38bdf8;
+      --block-d: #facc15;
+      --block-f: #f472b6;
+
+      /* Estados */
+      --state-solid: #38bdf8;
+      --state-liquid: #34d399;
+      --state-gas: #fbbf24;
+      --state-synthetic: #a855f7;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+      --backdrop-blur: blur(16px);
+      --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ==========================================================================
+       RESET Y ESTILOS BASE
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(192, 132, 252, 0.08) 0%, transparent 40%),
+        linear-gradient(to bottom, #070b13, #0b1120);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Scrollbar personalizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    /* ==========================================================================
+       HEADER & BARRA SUPERIOR
+       ========================================================================== */
+    header {
+      padding: 1.25rem 2rem;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: var(--backdrop-blur);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+    }
+
+    .brand-icon svg {
+      width: 26px;
+      height: 26px;
+      fill: #ffffff;
+    }
+
+    .brand-text h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, #f8fafc, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Controles de Búsqueda y Filtro Rápido */
+    .controls-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      flex-grow: 1;
+      justify-content: flex-end;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 260px;
+      max-width: 380px;
+      flex-grow: 1;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      fill: var(--text-dim);
+      pointer-events: none;
+      transition: var(--transition-smooth);
+    }
+
+    .search-box input {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 2.2rem 0.65rem 2.4rem;
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .search-box input:focus {
+      border-color: #38bdf8;
+      background: rgba(30, 41, 59, 0.95);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+    }
+
+    .search-box input:focus + svg {
+      fill: #38bdf8;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      display: none;
+      font-size: 1.1rem;
+      line-height: 1;
+      padding: 4px;
+    }
+
+    .search-clear:hover {
+      color: var(--text-main);
+    }
+
+    /* Selector de Modos de Color */
+    .view-mode-selector {
+      display: flex;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .view-mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.5rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .view-mode-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* ==========================================================================
+       SECCIÓN DE FILTROS SECUNDARIOS Y LEYENDA
+       ========================================================================== */
+    .sub-bar {
+      padding: 1rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+      background: rgba(11, 17, 32, 0.5);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Filtro de Estados */
+    .state-filters {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      font-weight: 700;
+      margin-right: 0.25rem;
+    }
+
+    .state-pill {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.4rem 0.85rem;
+      border-radius: 20px;
+      font-size: 0.775rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .state-pill:hover {
+      background: rgba(51, 65, 85, 0.6);
+      color: var(--text-main);
+    }
+
+    .state-pill.active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: var(--text-main);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+    }
+
+    .state-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Slider de Temperatura */
+    .temp-control {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: rgba(30, 41, 59, 0.5);
+      padding: 0.4rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .temp-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.825rem;
+      color: #38bdf8;
+      font-weight: 600;
+      min-width: 105px;
+      text-align: right;
+    }
+
+    .temp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 130px;
+      height: 6px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .temp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      transition: transform 0.15s ease;
+    }
+
+    .temp-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Leyenda de Categorías */
+    .legend-container {
+      padding: 0.75rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      background: rgba(7, 11, 19, 0.6);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition-smooth);
+      user-select: none;
+    }
+
+    .legend-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+    }
+
+    .legend-item.active {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .legend-color-box {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       CONTENEDOR DE LA TABLA PERIÓDICA
+       ========================================================================== */
+    .table-viewport {
+      flex: 1;
+      padding: 1.5rem 2rem;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    .periodic-table-grid {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(64px, 76px));
+      grid-template-rows: repeat(10, minmax(72px, 84px));
+      gap: 6px;
+      padding-bottom: 2rem;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       CELDA DE ELEMENTO QUÍMICO
+       ========================================================================== */
+    .element-cell {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 6px 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                  box-shadow 0.2s ease, 
+                  opacity 0.25s ease,
+                  filter 0.25s ease,
+                  border-color 0.2s ease;
+      backdrop-filter: blur(8px);
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .element-cell::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+      background: var(--element-color, #94a3b8);
+      transition: opacity 0.2s ease;
+    }
+
+    .element-cell:hover {
+      transform: translateY(-4px) scale(1.08);
+      z-index: 20;
+      border-color: var(--element-color, #ffffff);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 
+                  0 0 15px -2px var(--element-color, rgba(255, 255, 255, 0.5));
+    }
+
+    .element-cell:hover::before {
+      opacity: 0.28;
+    }
+
+    /* Elementos atenuados por filtro */
+    .element-cell.dimmed {
+      opacity: 0.15;
+      filter: grayscale(85%) blur(0.5px);
+      transform: scale(0.96);
+      pointer-events: none;
+    }
+
+    /* Elemento resaltado por búsqueda */
+    .element-cell.highlighted {
+      transform: translateY(-4px) scale(1.1);
+      z-index: 25;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.8) !important;
+    }
+
+    .cell-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      position: relative;
+      z-index: 1;
+    }
+
+    .atomic-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .atomic-mass-short {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--text-dim);
+    }
+
+    .cell-center {
+      text-align: center;
+      margin: 1px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .chemical-symbol {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--element-color, #ffffff);
+      text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .cell-bottom {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .element-name {
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    /* Indicador de estado a temperatura ambiente */
+    .state-indicator {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--state-indicator-color, transparent);
+      box-shadow: 0 0 4px var(--state-indicator-color, transparent);
+    }
+
+    /* ==========================================================================
+       ESPACIADORES Y MARCADORES LANTÁNIDOS/ACTÍNIDOS
+       ========================================================================== */
+    .grid-spacer {
+      grid-column: span 18;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .series-marker {
+      background: rgba(30, 41, 59, 0.3);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .series-marker:hover {
+      border-color: var(--series-color, #38bdf8);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .series-marker .range {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--series-color, #94a3b8);
+    }
+
+    .series-marker .label {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       MODAL DE DETALLE DEL ELEMENTO (GLASSMORPHISM)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.8);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-container {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--modal-border-color, rgba(255, 255, 255, 0.15));
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 880px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8),
+                  0 0 35px -5px var(--modal-glow-color, rgba(56, 189, 248, 0.2));
+      transform: scale(0.92) translateY(20px);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .modal-backdrop.active .modal-container {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Cabecera del Modal */
+    .modal-header {
+      padding: 1.75rem 2rem 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border-subtle);
+      position: relative;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.03), transparent);
+    }
+
+    .modal-hero {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .modal-symbol-badge {
+      width: 90px;
+      height: 90px;
+      border-radius: var(--radius-lg);
+      background: rgba(30, 41, 59, 0.8);
+      border: 2px solid var(--modal-border-color, #38bdf8);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 25px var(--modal-glow-color, rgba(56, 189, 248, 0.3));
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .modal-symbol-badge .num {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .modal-symbol-badge .sym {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--modal-border-color, #ffffff);
+      line-height: 1;
+    }
+
+    .modal-title-area h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .modal-title-area .latin-name {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .modal-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+
+    .badge {
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-category {
+      background: var(--modal-badge-bg, rgba(56, 189, 248, 0.15));
+      color: var(--modal-border-color, #38bdf8);
+      border: 1px solid var(--modal-border-color, #38bdf8);
+    }
+
+    .badge-block {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .badge-state {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Botones de navegación y cierre */
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .modal-nav-btn, .modal-close-btn {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .modal-nav-btn:hover, .modal-close-btn:hover {
+      background: rgba(51, 65, 85, 0.9);
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Cuerpo del Modal */
+    .modal-body {
+      padding: 1.75rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem;
+    }
+
+    .modal-card {
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+
+    .modal-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.5rem;
+    }
+
+    .modal-card-title svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--modal-border-color, #38bdf8);
+    }
+
+    /* Grilla de propiedades */
+    .props-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.9rem 1.25rem;
+    }
+
+    .prop-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .prop-label {
+      font-size: 0.725rem;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .prop-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      color: var(--text-main);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .prop-full {
+      grid-column: span 2;
+    }
+
+    /* Modelo de Bohr Canvas */
+    .bohr-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    #bohrCanvas {
+      width: 220px;
+      height: 220px;
+    }
+
+    .bohr-shells-info {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      text-align: center;
+    }
+
+    /* Texto descriptivo */
+    .element-description-text {
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .element-description-text strong {
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    footer {
+      padding: 1.25rem 2rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(7, 11, 19, 0.8);
+      margin-top: auto;
+    }
+
+    /* ==========================================================================
+       RESPONSIVIDAD
+       ========================================================================== */
+    @media (max-width: 900px) {
+      header {
+        padding: 1rem;
+      }
+      .modal-body {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      .table-viewport {
+        padding: 1rem 0.5rem;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .brand-text h1 {
+        font-size: 1.15rem;
+      }
+      .sub-bar, .legend-container {
+        padding: 0.75rem 1rem;
+      }
+      .modal-header {
+        padding: 1.25rem;
+      }
+      .modal-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       HEADER PRINCIPAL
+       ========================================================================== -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"/>
+          <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(30 12 12)" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Tabla Periódica Interactiva</h1>
+        <p>118 Elementos Químicos • Datos IUPAC y Físico-Químicos</p>
+      </div>
+    </div>
+
+    <div class="controls-wrapper">
+      <!-- Barra de Búsqueda -->
+      <div class="search-box">
+        <svg viewBox="0 0 24 24">
+          <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Buscar por nombre, símbolo o número (ej: Fe, Oro, 79)..." autocomplete="off" spellcheck="false">
+        <button id="searchClearBtn" class="search-clear" title="Limpiar búsqueda">&times;</button>
+      </div>
+
+      <!-- Selector de Modo de Color -->
+      <div class="view-mode-selector">
+        <button class="view-mode-btn active" data-mode="category" id="btnModeCategory">
+          <span>Categoría</span>
+        </button>
+        <button class="view-mode-btn" data-mode="block" id="btnModeBlock">
+          <span>Bloques s,p,d,f</span>
+        </button>
+        <button class="view-mode-btn" data-mode="state" id="btnModeState">
+          <span>Estado</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       SUB-BARRA: FILTRO POR ESTADO Y CONTROL DE TEMPERATURA
+       ========================================================================== -->
+  <div class="sub-bar">
+    <div class="state-filters">
+      <span class="filter-label">Estado (25°C):</span>
+      <button class="state-pill active" data-state="all">Todos</button>
+      <button class="state-pill" data-state="solid">
+        <span class="state-dot" style="background: var(--state-solid);"></span> Sólido
+      </button>
+      <button class="state-pill" data-state="liquid">
+        <span class="state-dot" style="background: var(--state-liquid);"></span> Líquido
+      </button>
+      <button class="state-pill" data-state="gas">
+        <span class="state-dot" style="background: var(--state-gas);"></span> Gas
+      </button>
+      <button class="state-pill" data-state="synthetic">
+        <span class="state-dot" style="background: var(--state-synthetic);"></span> Sintético
+      </button>
+    </div>
+
+    <div class="temp-control">
+      <span class="filter-label">Simulador Temp:</span>
+      <input type="range" id="tempSlider" class="temp-slider" min="0" max="6000" value="298" step="5">
+      <span id="tempDisplay" class="temp-display">298 K (25°C)</span>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       LEYENDA DE CATEGORÍAS (INTERACTIVA)
+       ========================================================================== -->
+  <div class="legend-container" id="legendContainer">
+    <!-- Se llena dinámicamente según el modo seleccionado -->
+  </div>
+
+  <!-- ==========================================================================
+       TABLA PERIÓDICA PRINCIPAL
+       ========================================================================== -->
+  <main class="table-viewport">
+    <div class="periodic-table-grid" id="periodicTableGrid">
+      <!-- Las celdas de los 118 elementos se insertan dinámicamente aquí -->
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       MODAL DE DETALLE EXTENDIDO
+       ========================================================================== -->
+  <div class="modal-backdrop" id="elementModal" role="dialog" aria-modal="true">
+    <div class="modal-container" id="modalContainer">
+      
+      <div class="modal-header">
+        <div class="modal-hero">
+          <div class="modal-symbol-badge" id="modalBadge">
+            <span class="num" id="modalNumber">1</span>
+            <span class="sym" id="modalSymbol">H</span>
+          </div>
+          <div class="modal-title-area">
+            <h2 id="modalName">Hidrógeno</h2>
+            <div class="latin-name" id="modalLatinName">Hydrogenium</div>
+            <div class="modal-badges">
+              <span class="badge badge-category" id="modalCategoryBadge">No metal reactivo</span>
+              <span class="badge badge-block" id="modalBlockBadge">Bloque s</span>
+              <span class="badge badge-state" id="modalStateBadge">Gas a 25°C</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="modal-nav-btn" id="modalPrevBtn" title="Elemento Anterior (Flecha Izquierda)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+          </button>
+          <button class="modal-nav-btn" id="modalNextBtn" title="Elemento Siguiente (Flecha Derecha)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+          </button>
+          <button class="modal-close-btn" id="modalCloseBtn" title="Cerrar (Esc)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Columna 1: Propiedades Atómicas y Estructura -->
+        <div class="modal-card">
+          <div class="modal-card-title">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+            Propiedades Atómicas
+          </div>
+          <div class="props-grid">
+            <div class="prop-item prop-full">
+              <span class="prop-label">Configuración Electrónica</span>
+              <span class="prop-value" id="modalElectronConfig">1s¹</span>
+            </div>
+            <div class="prop-item">
+              <span class="prop-label">Masa Atómica</span>
+              <span class="prop-value" id="modalAtomicMass">1.008 u</span>
+            </div>
+            <div class="prop-item">
+              <span class="prop-label">Electronegatividad</span>
+              <span class="prop-value" id="modalElectronegativity">2.20</span>
+            </div>
+            <div class="prop-item">
+              <span class="prop-label">Radio Atómico</span>
+              <span class="prop-value" id="modalAtomicRadius">53 pm</span>
+            </div>
+            <div class="prop-item">
+              <span class="prop-label">Estados de Oxidación</span>
+              <span class="prop-value" id="modalOxidationStates">+1, -1</span>
+            </div>
+            <div class="prop-item">
+              <span class="prop-label">Grupo / Período</span>
+              <span class="prop-value" id="modalGroupPeriod">Grupo 1, Período 1</span>
+            </div>
+            <div class="prop-item">
+              <span class="prop-label">Densidad (a 25°C)</span>
+              <span class="prop-value" id="modalDensity">0.08988 g/L</span>
+            </div>
+          </div>
+
+          <!-- Modelo de Bohr Visual -->
+          <div class="modal-card-title" style="margin-top: 1.5rem;">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            Modelo Atómico de Bohr
+          </div>
+          <div class="bohr-container">
+            <canvas id="bohrCanvas" width="220" height="220"></canvas>
+            <div class="bohr-shells-info" id="modalShellsInfo">Electrones por capa: [1]</div>
+          </div>
+        </div>
+
+        <!-- Columna 2: Termodinámica, Historia y Descripción -->
+        <div class="modal-card">
+          <div class="modal-card-title">
+            <svg viewBox="0 0 24 24"><path d="M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0zm-3-9a1 1 0 0 1 1 1v3h-2V5a1 1 0 0 1 1-1z"/></svg>
+            Propiedades Térmicas
+          </div>
+          <div class="props-grid">
+            <div class="prop-item">
+              <span class="prop-label">Punto de Fusión</span>
+              <span class="prop-value" id="modalMeltingPoint">14.01 K (-259.14 °C)</span>
+            </div>
+            <div class="prop-item">
+              <span class="prop-label">Punto de Ebullición</span>
+              <span class="prop-value" id="modalBoilingPoint">20.28 K (-252.87 °C)</span>
+            </div>
+          </div>
+
+          <div class="modal-card-title" style="margin-top: 1.5rem;">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            Historia y Descubrimiento
+          </div>
+          <div class="props-grid">
+            <div class="prop-item">
+              <span class="prop-label">Descubierto por</span>
+              <span class="prop-value" id="modalDiscoverer">Henry Cavendish</span>
+            </div>
+            <div class="prop-item">
+              <span class="prop-label">Año de Descubrimiento</span>
+              <span class="prop-value" id="modalYear">1766</span>
+            </div>
+          </div>
+
+          <div class="modal-card-title" style="margin-top: 1.5rem;">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            Descripción y Usos Principales
+          </div>
+          <p class="element-description-text" id="modalDescription">
+            El hidrógeno es el elemento químico más abundante del universo. Es esencial para la vida como componente del agua y de la materia orgánica. Sus aplicaciones van desde pilas de combustible y síntesis de amoníaco hasta combustible para cohetes espaciales.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       FOOTER
+       ========================================================================== -->
+  <footer>
+    <p>Tabla Periódica Interactiva Pro • Desarrollada con HTML5, CSS3 y JavaScript Vanilla • Basada en datos de la IUPAC</p>
+  </footer>
+
+  <!-- ==========================================================================
+       JAVASCRIPT: BASE DE DATOS Y LÓGICA DE INTERACCIÓN
+       ========================================================================== -->
+  <script>
+    /* ==========================================================================
+       1. BASE DE DATOS COMPLETA DE LOS 118 ELEMENTOS QUÍMICOS
+       ========================================================================== */
+    const ELEMENTS = [
+      {
+        num: 1, sym: "H", name: "Hidrógeno", latin: "Hydrogenium", mass: 1.008, 
+        cat: "nonmetal", group: 1, period: 1, block: "s", phase: "gas",
+        density: 0.08988, melt: 14.01, boil: 20.28, eneg: 2.20, rad: 53,
+        ox: "+1, -1", config: "1s¹", shells: [1],
+        disc: "Henry Cavendish", year: "1766",
+        desc: "El elemento más ligero y abundante del universo observable. Constituye aproximadamente el 75% de la masa bariónica universal. Esencial para la vida, forma el agua y todos los compuestos orgánicos. Es la clave para el futuro de la energía limpia mediante pilas de combustible de hidrógeno."
+      },
+      {
+        num: 2, sym: "He", name: "Helio", latin: "Helium", mass: 4.0026, 
+        cat: "noble-gas", group: 18, period: 1, block: "s", phase: "gas",
+        density: 0.1786, melt: 0.95, boil: 4.22, eneg: null, rad: 31,
+        ox: "0", config: "1s²", shells: [2],
+        disc: "Pierre Janssen, Norman Lockyer", year: "1868",
+        desc: "Gas noble inerte, incoloro e inodoro. Segundo elemento más abundante del cosmos. Posee el punto de ebullición más bajo de todas las sustancias conocidas. Usado ampliamente como refrigerante criogénico en resonancias magnéticas (IRM), satélites y en globos de altitud."
+      },
+      {
+        num: 3, sym: "Li", name: "Litio", latin: "Lithium", mass: 6.94, 
+        cat: "alkali-metal", group: 1, period: 2, block: "s", phase: "solid",
+        density: 0.534, melt: 453.65, boil: 1603, eneg: 0.98, rad: 167,
+        ox: "+1", config: "[He] 2s¹", shells: [2, 1],
+        disc: "Johan August Arfwedson", year: "1817",
+        desc: "El metal más ligero y menos denso de la tabla periódica. Altamente reactivo e inflamable. Pilar fundamental de la revolución tecnológica moderna debido a su uso masivo en baterías recargables de iones de litio para smartphones, portátiles y vehículos eléctricos."
+      },
+      {
+        num: 4, sym: "Be", name: "Berilio", latin: "Beryllium", mass: 9.0122, 
+        cat: "alkaline-earth", group: 2, period: 2, block: "s", phase: "solid",
+        density: 1.85, melt: 1560, boil: 2742, eneg: 1.57, rad: 112,
+        ox: "+2", config: "[He] 2s²", shells: [2, 2],
+        disc: "Louis Nicolas Vauquelin", year: "1798",
+        desc: "Metal ligero de color grisáceo, excepcionalmente rígido y resistente. Es transparente a los rayos X y se utiliza en ventanas de tubos radiológicos, componentes aeroespaciales de alta precisión (como los espejos del Telescopio James Webb) y reactores nucleares."
+      },
+      {
+        num: 5, sym: "B", name: "Boro", latin: "Borum", mass: 10.81, 
+        cat: "metalloid", group: 13, period: 2, block: "p", phase: "solid",
+        density: 2.34, melt: 2349, boil: 4200, eneg: 2.04, rad: 87,
+        ox: "+3", config: "[He] 2s² 2p¹", shells: [2, 3],
+        disc: "Joseph Louis Gay-Lussac, Louis Jacques Thénard", year: "1808",
+        desc: "Metaloide semiconductor duro y resistente al calor. Muy empleado en vidrios de borosilicato (Pyrex) resistentes al choque térmico, semiconductores dopados, detergentes (bórax) y fibras ultrarresistentes para la aviación."
+      },
+      {
+        num: 6, sym: "C", name: "Carbono", latin: "Carbonium", mass: 12.011, 
+        cat: "nonmetal", group: 14, period: 2, block: "p", phase: "solid",
+        density: 2.267, melt: 3823, boil: 4098, eneg: 2.55, rad: 67,
+        ox: "-4, +2, +4", config: "[He] 2s² 2p²", shells: [2, 4],
+        disc: "Conocido desde la Antigüedad", year: "Prehistoria",
+        desc: "La base química de toda la vida terrestre conocida gracias a su capacidad inigualable de formar enlaces covalentes estables en cadenas y anillos. Sus alótropos van desde el grafito suave hasta el diamante ultraduro, nanotubos de carbono y grafeno."
+      },
+      {
+        num: 7, sym: "N", name: "Nitrógeno", latin: "Nitrogenium", mass: 14.007, 
+        cat: "nonmetal", group: 15, period: 2, block: "p", phase: "gas",
+        density: 1.2506, melt: 63.15, boil: 77.36, eneg: 3.04, rad: 56,
+        ox: "-3, +3, +5", config: "[He] 2s² 2p³", shells: [2, 5],
+        disc: "Daniel Rutherford", year: "1772",
+        desc: "Gas diatómico inerte que constituye el 78% de la atmósfera terrestre. Componente indispensable de aminoácidos, proteínas y ADN. Se usa masivamente para fabricar fertilizantes sintéticos (proceso Haber-Bosch), envasado protector de alimentos y como nitrógeno líquido criogénico."
+      },
+      {
+        num: 8, sym: "O", name: "Oxígeno", latin: "Oxygenium", mass: 15.999, 
+        cat: "nonmetal", group: 16, period: 2, block: "p", phase: "gas",
+        density: 1.429, melt: 54.36, boil: 90.20, eneg: 3.44, rad: 48,
+        ox: "-2", config: "[He] 2s² 2p⁴", shells: [2, 6],
+        disc: "Carl Wilhelm Scheele, Joseph Priestley", year: "1774",
+        desc: "El tercer elemento más abundante del universo y el más abundante en la corteza terrestre y en el cuerpo humano. Esencial para la respiración celular de la mayoría de los seres vivos y para las reacciones de combustión e industrias metalúrgicas."
+      },
+      {
+        num: 9, sym: "F", name: "Flúor", latin: "Fluorum", mass: 18.998, 
+        cat: "halogen", group: 17, period: 2, block: "p", phase: "gas",
+        density: 1.696, melt: 53.53, boil: 85.03, eneg: 3.98, rad: 42,
+        ox: "-1", config: "[He] 2s² 2p⁵", shells: [2, 7],
+        disc: "Henri Moissan", year: "1886",
+        desc: "El elemento más electronegativo y químicamente reactivo de la tabla periódica; ataca prácticamente a todas las sustancias. Se utiliza en pastas dentales (fluoruros para proteger el esmalte), polímeros antiadherentes como el Teflón (PTFE) y en la industria farmacéutica."
+      },
+      {
+        num: 10, sym: "Ne", name: "Neón", latin: "Neon", mass: 20.180, 
+        cat: "noble-gas", group: 18, period: 2, block: "p", phase: "gas",
+        density: 0.9002, melt: 24.56, boil: 27.07, eneg: null, rad: 38,
+        ox: "0", config: "[He] 2s² 2p⁶", shells: [2, 8],
+        disc: "Sir William Ramsay, Morris Travers", year: "1898",
+        desc: "Gas noble inerte que produce un brillo naranja-rojizo brillante e inconfundible al ser excitado eléctricamente en tubos de descarga. Muy popular en cartelería publicitaria luminosa, láseres de helio-neón e indicadores de alto voltaje."
+      },
+      {
+        num: 11, sym: "Na", name: "Sodio", latin: "Natrium", mass: 22.990, 
+        cat: "alkali-metal", group: 1, period: 3, block: "s", phase: "solid",
+        density: 0.968, melt: 370.87, boil: 1156, eneg: 0.93, rad: 190,
+        ox: "+1", config: "[Ne] 3s¹", shells: [2, 8, 1],
+        disc: "Humphry Davy", year: "1807",
+        desc: "Metal alcalino blando y plateado que reacciona vigorosamente con el agua. Es un catión primordial en los fluidos extracelulares para la transmisión de impulsos nerviosos y equilibrio osmótico en seres vivos. Se consume diariamente en la sal de mesa (NaCl)."
+      },
+      {
+        num: 12, sym: "Mg", name: "Magnesio", latin: "Magnesium", mass: 24.305, 
+        cat: "alkaline-earth", group: 2, period: 3, block: "s", phase: "solid",
+        density: 1.738, melt: 923, boil: 1363, eneg: 1.31, rad: 145,
+        ox: "+2", config: "[Ne] 3s²", shells: [2, 8, 2],
+        disc: "Joseph Black", year: "1755",
+        desc: "Metal estructural ligero y maleable. Es el átomo central de la molécula de clorofila, responsable de la fotosíntesis vegetal. Se utiliza en aleaciones ultraligeras para automoción y aviación, bengalas y suplementos nutricionales."
+      },
+      {
+        num: 13, sym: "Al", name: "Aluminio", latin: "Aluminium", mass: 26.982, 
+        cat: "post-transition", group: 13, period: 3, block: "p", phase: "solid",
+        density: 2.70, melt: 933.47, boil: 2792, eneg: 1.61, rad: 118,
+        ox: "+3", config: "[Ne] 3s² 3p¹", shells: [2, 8, 3],
+        disc: "Hans Christian Ørsted", year: "1825",
+        desc: "El metal más abundante en la corteza terrestre. Excelente conductor de electricidad y calor, no magnético y muy resistente a la corrosión gracias a su capa de pasivación. Clave en aeronáutica, latas de bebidas, ventanas y cables de alta tensión."
+      },
+      {
+        num: 14, sym: "Si", name: "Silicio", latin: "Silicium", mass: 28.085, 
+        cat: "metalloid", group: 14, period: 3, block: "p", phase: "solid",
+        density: 2.329, melt: 1687, boil: 3538, eneg: 1.90, rad: 111,
+        ox: "-4, +4", config: "[Ne] 3s² 3p²", shells: [2, 8, 4],
+        disc: "Jöns Jacob Berzelius", year: "1824",
+        desc: "El corazón de la era digital y de la informática. Es un semiconductor indispensable para la fabricación de microprocesadores, chips de memoria, paneles solares fotovoltaicos, vidrios y siliconas."
+      },
+      {
+        num: 15, sym: "P", name: "Fósforo", latin: "Phosphorus", mass: 30.974, 
+        cat: "nonmetal", group: 15, period: 3, block: "p", phase: "solid",
+        density: 1.823, melt: 317.30, boil: 550, eneg: 2.19, rad: 98,
+        ox: "-3, +3, +5", config: "[Ne] 3s² 3p³", shells: [2, 8, 5],
+        disc: "Hennig Brand", year: "1669",
+        desc: "Elemento esencial para la vida, formando la columna vertebral del ADN/ARN y la molécula de transferencia energética celular ATP. Empleado en fertilizantes agrícolas, cerillas de seguridad y pirotecnia."
+      },
+      {
+        num: 16, sym: "S", name: "Azufre", latin: "Sulphur", mass: 32.06, 
+        cat: "nonmetal", group: 16, period: 3, block: "p", phase: "solid",
+        density: 2.07, melt: 388.36, boil: 717.87, eneg: 2.58, rad: 88,
+        ox: "-2, +4, +6", config: "[Ne] 3s² 3p⁴", shells: [2, 8, 6],
+        disc: "Conocido desde la Antigüedad", year: "Prehistoria",
+        desc: "Sólido amarillo brillante de olor característico cuando reacciona. Es vital para la síntesis de aminoácidos como la cisteína y metionina. El ácido sulfúrico derivado es el compuesto químico más producido e industrializado del mundo."
+      },
+      {
+        num: 17, sym: "Cl", name: "Cloro", latin: "Chlorum", mass: 35.45, 
+        cat: "halogen", group: 17, period: 3, block: "p", phase: "gas",
+        density: 3.2, melt: 171.6, boil: 239.11, eneg: 3.16, rad: 79,
+        ox: "-1, +1, +3, +5, +7", config: "[Ne] 3s² 3p⁵", shells: [2, 8, 7],
+        disc: "Carl Wilhelm Scheele", year: "1774",
+        desc: "Gas amarillo-verdoso de olor sofocante y fuerte poder oxidante. Es el desinfectante y purificador de agua potable más utilizado en la historia humana, además de ser la base para la fabricación de plásticos PVC y medicamentos."
+      },
+      {
+        num: 18, sym: "Ar", name: "Argón", latin: "Argon", mass: 39.948, 
+        cat: "noble-gas", group: 18, period: 3, block: "p", phase: "gas",
+        density: 1.784, melt: 83.80, boil: 87.30, eneg: null, rad: 71,
+        ox: "0", config: "[Ne] 3s² 3p⁶", shells: [2, 8, 8],
+        disc: "Lord Rayleigh, William Ramsay", year: "1894",
+        desc: "El gas noble más abundante en la atmósfera de la Tierra (~0.93%). Su carácter inerte lo hace ideal como gas de protección en soldaduras de arco metálico de alta calidad, bombillas incandescentes y en ventanas de doble acristalamiento."
+      },
+      {
+        num: 19, sym: "K", name: "Potasio", latin: "Kalium", mass: 39.098, 
+        cat: "alkali-metal", group: 1, period: 4, block: "s", phase: "solid",
+        density: 0.89, melt: 336.53, boil: 1032, eneg: 0.82, rad: 243,
+        ox: "+1", config: "[Ar] 4s¹", shells: [2, 8, 8, 1],
+        disc: "Humphry Davy", year: "1807",
+        desc: "Metal alcalino plateado muy blando. Es el principal catión intracelular del cuerpo, crucial para la bomba sodio-potasio, la contracción muscular y el ritmo cardíaco. Los fertilizantes potásicos son vitales para la agricultura mundial."
+      },
+      {
+        num: 20, sym: "Ca", name: "Calcio", latin: "Calcium", mass: 40.078, 
+        cat: "alkaline-earth", group: 2, period: 4, block: "s", phase: "solid",
+        density: 1.54, melt: 1115, boil: 1757, eneg: 1.00, rad: 194,
+        ox: "+2", config: "[Ar] 4s²", shells: [2, 8, 8, 2],
+        disc: "Humphry Davy", year: "1808",
+        desc: "Quinto elemento más abundante en la corteza terrestre. Esencial para la formación de huesos, dientes y conchas en seres vivos, además de la coagulación sanguínea. En la industria es la base del cemento Portland, cal viva y yeso."
+      },
+      {
+        num: 21, sym: "Sc", name: "Escandio", latin: "Scandium", mass: 44.956, 
+        cat: "transition-metal", group: 3, period: 4, block: "d", phase: "solid",
+        density: 2.985, melt: 1814, boil: 3109, eneg: 1.36, rad: 184,
+        ox: "+3", config: "[Ar] 3d¹ 4s²", shells: [2, 8, 9, 2],
+        disc: "Lars Fredrik Nilson", year: "1879",
+        desc: "Metal de transición suave y ligero. Se alea con aluminio para crear estructuras aeroespaciales de cazas militares de alto rendimiento, bates de béisbol de alta gama y cuadros de bicicletas ligeros."
+      },
+      {
+        num: 22, sym: "Ti", name: "Titanio", latin: "Titanium", mass: 47.867, 
+        cat: "transition-metal", group: 4, period: 4, block: "d", phase: "solid",
+        density: 4.506, melt: 1941, boil: 3560, eneg: 1.54, rad: 176,
+        ox: "+4", config: "[Ar] 3d² 4s²", shells: [2, 8, 10, 2],
+        disc: "William Gregor", year: "1791",
+        desc: "Metal de resistencia legendaria con una increíble relación resistencia-peso y biocompatibilidad total. Usado en implantes médicos y prótesis óseas, turbinas de aviones, naves espaciales y su dióxido (TiO₂) como pigmento blanco ultrabrillante."
+      },
+      {
+        num: 23, sym: "V", name: "Vanadio", latin: "Vanadium", mass: 50.942, 
+        cat: "transition-metal", group: 5, period: 4, block: "d", phase: "solid",
+        density: 6.11, melt: 2183, boil: 3680, eneg: 1.63, rad: 171,
+        ox: "+5", config: "[Ar] 3d³ 4s²", shells: [2, 8, 11, 2],
+        disc: "Andrés Manuel del Río", year: "1801",
+        desc: "Metal dúctil que forma compuestos de colores vivos. Se agrega al acero para crear herramientas ultrarresistentes a la torsión (acero al cromo-vanadio) y baterías de flujo redox a gran escala para energías renovables."
+      },
+      {
+        num: 24, sym: "Cr", name: "Cromo", latin: "Chromium", mass: 51.996, 
+        cat: "transition-metal", group: 6, period: 4, block: "d", phase: "solid",
+        density: 7.15, melt: 2180, boil: 2944, eneg: 1.66, rad: 166,
+        ox: "+3, +6", config: "[Ar] 3d⁵ 4s¹", shells: [2, 8, 13, 1],
+        disc: "Louis Nicolas Vauquelin", year: "1797",
+        desc: "Metal duro que adquiere un pulido brillante espectacular. Es el aditivo indispensable para convertir el hierro en acero inoxidable anticorrosivo (>10.5% Cr) y se usa en cromados decorativos de automóviles."
+      },
+      {
+        num: 25, sym: "Mn", name: "Manganeso", latin: "Manganum", mass: 54.938, 
+        cat: "transition-metal", group: 7, period: 4, block: "d", phase: "solid",
+        density: 7.44, melt: 1519, boil: 2334, eneg: 1.55, rad: 161,
+        ox: "+2, +4, +7", config: "[Ar] 3d⁵ 4s²", shells: [2, 8, 13, 2],
+        disc: "Johan Gottlieb Gahn", year: "1774",
+        desc: "Metal esencial en la metalurgia para desoxidar y desulfurar el acero. Se usa en pilas alcalinas convencionales (dióxido de manganeso) y baterías avanzadas de litio NMC."
+      },
+      {
+        num: 26, sym: "Fe", name: "Hierro", latin: "Ferrum", mass: 55.845, 
+        cat: "transition-metal", group: 8, period: 4, block: "d", phase: "solid",
+        density: 7.874, melt: 1811, boil: 3134, eneg: 1.83, rad: 156,
+        ox: "+2, +3", config: "[Ar] 3d⁶ 4s²", shells: [2, 8, 14, 2],
+        disc: "Conocido desde la Antigüedad", year: "Prehistoria",
+        desc: "El metal más utilizado de la civilización humana (representa más del 90% de la producción mundial de metales en forma de acero). En biología es el centro activo de la hemoglobina para transportar oxígeno en la sangre."
+      },
+      {
+        num: 27, sym: "Co", name: "Cobalto", latin: "Cobaltum", mass: 58.933, 
+        cat: "transition-metal", group: 9, period: 4, block: "d", phase: "solid",
+        density: 8.86, melt: 1768, boil: 3200, eneg: 1.88, rad: 152,
+        ox: "+2, +3", config: "[Ar] 3d⁷ 4s²", shells: [2, 8, 15, 2],
+        disc: "Georg Brandt", year: "1735",
+        desc: "Metal ferromagnético de intenso color azul en sus sales. Clave para superaleaciones de turbinas de gas y en los cátodos de baterías de iones de litio de alta densidad energética, además de ser el núcleo de la vitamina B12."
+      },
+      {
+        num: 28, sym: "Ni", name: "Níquel", latin: "Niccolum", mass: 58.693, 
+        cat: "transition-metal", group: 10, period: 4, block: "d", phase: "solid",
+        density: 8.912, melt: 1728, boil: 3186, eneg: 1.91, rad: 149,
+        ox: "+2, +3", config: "[Ar] 3d⁸ 4s²", shells: [2, 8, 16, 2],
+        disc: "Axel Fredrik Cronstedt", year: "1751",
+        desc: "Metal resistente a la corrosión y a temperaturas extremas. Se utiliza en monedas, aceros inoxidables austeníticos, baterías recargables y en cuerdas de guitarras eléctricas por sus propiedades magnéticas."
+      },
+      {
+        num: 29, sym: "Cu", name: "Cobre", latin: "Cuprum", mass: 63.546, 
+        cat: "transition-metal", group: 11, period: 4, block: "d", phase: "solid",
+        density: 8.96, melt: 1357.77, boil: 2835, eneg: 1.90, rad: 145,
+        ox: "+1, +2", config: "[Ar] 3d¹⁰ 4s¹", shells: [2, 8, 18, 1],
+        disc: "Conocido desde la Antigüedad", year: "Prehistoria",
+        desc: "Uno de los primeros metales trabajados por la humanidad. Posee una extraordinaria conductividad eléctrica y térmica, siendo el pilar de todas las redes eléctricas, motores, cableados y tuberías mundiales."
+      },
+      {
+        num: 30, sym: "Zn", name: "Zinc", latin: "Zincum", mass: 65.38, 
+        cat: "transition-metal", group: 12, period: 4, block: "d", phase: "solid",
+        density: 7.134, melt: 692.68, boil: 1180, eneg: 1.65, rad: 142,
+        ox: "+2", config: "[Ar] 3d¹⁰ 4s²", shells: [2, 8, 18, 2],
+        disc: "Conocido en India y China", year: "Antigüedad",
+        desc: "Metal utilizado primordialmente para galvanizar el hierro y prevenir su oxidación. Forma el latón (aleado con cobre) y es un oligoelemento indispensable para el sistema inmunitario humano y cientos de enzimas."
+      },
+      {
+        num: 31, sym: "Ga", name: "Galio", latin: "Gallium", mass: 69.723, 
+        cat: "post-transition", group: 13, period: 4, block: "p", phase: "solid",
+        density: 5.904, melt: 302.91, boil: 2477, eneg: 1.81, rad: 136,
+        ox: "+3", config: "[Ar] 3d¹⁰ 4s² 4p¹", shells: [2, 8, 18, 3],
+        disc: "Lecoq de Boisbaudran", year: "1875",
+        desc: "Metal fascinante que se funde en la palma de la mano humana (29.76 °C). Su compuesto, el arseniuro de galio (GaAs), es un semiconductor de alta velocidad utilizado en chips móviles 5G, láseres de diodo y luces LED."
+      },
+      {
+        num: 32, sym: "Ge", name: "Germanio", latin: "Germanium", mass: 72.630, 
+        cat: "metalloid", group: 14, period: 4, block: "p", phase: "solid",
+        density: 5.323, melt: 1211.40, boil: 3106, eneg: 2.01, rad: 125,
+        ox: "+2, +4", config: "[Ar] 3d¹⁰ 4s² 4p²", shells: [2, 8, 18, 4],
+        disc: "Clemens Winkler", year: "1886",
+        desc: "Metaloide semiconductor predicho por Mendeléyev como 'eka-silicio'. Fue el material del primer transistor de la historia. Hoy es vital en óptica infrarroja de visión nocturna y núcleos de fibra óptica."
+      },
+      {
+        num: 33, sym: "As", name: "Arsénico", latin: "Arsenicum", mass: 74.922, 
+        cat: "metalloid", group: 15, period: 4, block: "p", phase: "solid",
+        density: 5.776, melt: 1090, boil: 887, eneg: 2.18, rad: 114,
+        ox: "-3, +3, +5", config: "[Ar] 3d¹⁰ 4s² 4p³", shells: [2, 8, 18, 5],
+        disc: "Alberto Magno", year: "1250",
+        desc: "Famoso históricamente por su toxicidad. En la industria moderna de alta tecnología es un dopante semiconductor fundamental y se usa en aleaciones de plomo y pirotecnia."
+      },
+      {
+        num: 34, sym: "Se", name: "Selenio", latin: "Selenium", mass: 78.971, 
+        cat: "nonmetal", group: 16, period: 4, block: "p", phase: "solid",
+        density: 4.809, melt: 494, boil: 958, eneg: 2.55, rad: 103,
+        ox: "-2, +4, +6", config: "[Ar] 3d¹⁰ 4s² 4p⁴", shells: [2, 8, 18, 6],
+        disc: "Jöns Jacob Berzelius", year: "1817",
+        desc: "Elemento fotoconductor cuya conductividad eléctrica aumenta con la luz. Se usa en fotocopiadoras xerográficas, células solares, decoloración de vidrio y como micronutriente antioxidante."
+      },
+      {
+        num: 35, sym: "Br", name: "Bromo", latin: "Bromum", mass: 79.904, 
+        cat: "halogen", group: 17, period: 4, block: "p", phase: "liquid",
+        density: 3.122, melt: 265.8, boil: 332.0, eneg: 2.96, rad: 94,
+        ox: "-1, +1, +3, +5", config: "[Ar] 3d¹⁰ 4s² 4p⁵", shells: [2, 8, 18, 7],
+        disc: "Antoine Jérôme Balard", year: "1826",
+        desc: "El único no metal líquido a temperatura ambiente. Es un líquido rojo-pardo denso y volátil. Se utiliza en retardantes de llama ignífugos, productos químicos agrícolas y tratamientos de aguas."
+      },
+      {
+        num: 36, sym: "Kr", name: "Kriptón", latin: "Krypton", mass: 83.798, 
+        cat: "noble-gas", group: 18, period: 4, block: "p", phase: "gas",
+        density: 3.733, melt: 115.79, boil: 119.93, eneg: 3.00, rad: 88,
+        ox: "0, +2", config: "[Ar] 3d¹⁰ 4s² 4p⁶", shells: [2, 8, 18, 8],
+        disc: "Sir William Ramsay, Morris Travers", year: "1898",
+        desc: "Gas noble raro presente en trazas en el aire. Entre 1960 y 1983, la longitud de onda de su emisión espectral definió formalmente el 'metro'. Utilizado en flashes fotográficos de ultra alta velocidad y láseres quirúrgicos."
+      },
+      {
+        num: 37, sym: "Rb", name: "Rubidio", latin: "Rubidium", mass: 85.468, 
+        cat: "alkali-metal", group: 1, period: 5, block: "s", phase: "solid",
+        density: 1.532, melt: 312.46, boil: 961, eneg: 0.82, rad: 265,
+        ox: "+1", config: "[Kr] 5s¹", shells: [2, 8, 18, 8, 1],
+        disc: "Robert Bunsen, Gustav Kirchhoff", year: "1861",
+        desc: "Metal blando que se enciende espontáneamente en el aire con una llama violeta rojiza. Se emplea en relojes atómicos de precisión portátil, células fotoeléctricas y tubos de vacío."
+      },
+      {
+        num: 38, sym: "Sr", name: "Estroncio", latin: "Strontium", mass: 87.62, 
+        cat: "alkaline-earth", group: 2, period: 5, block: "s", phase: "solid",
+        density: 2.64, melt: 1050, boil: 1655, eneg: 0.95, rad: 219,
+        ox: "+2", config: "[Kr] 5s²", shells: [2, 8, 18, 8, 2],
+        disc: "Adair Crawford", year: "1790",
+        desc: "Metal alcalinotérreo famoso por emitir un color rojo carmesí intenso al arder, por lo que es la estrella indiscutible de los fuegos artificiales y bengalas de emergencia."
+      },
+      {
+        num: 39, sym: "Y", name: "Itrio", latin: "Yttrium", mass: 88.906, 
+        cat: "transition-metal", group: 3, period: 5, block: "d", phase: "solid",
+        density: 4.469, melt: 1799, boil: 3609, eneg: 1.22, rad: 212,
+        ox: "+3", config: "[Kr] 4d¹ 5s²", shells: [2, 8, 18, 9, 2],
+        disc: "Johan Gadolin", year: "1794",
+        desc: "Metal de tierras raras utilizado en superconductores de alta temperatura (YBCO), láseres Nd:YAG para medicina y tratamientos oncológicos radioterapéuticos."
+      },
+      {
+        num: 40, sym: "Zr", name: "Circonio", latin: "Zirconium", mass: 91.224, 
+        cat: "transition-metal", group: 4, period: 5, block: "d", phase: "solid",
+        density: 6.506, melt: 2128, boil: 4682, eneg: 1.33, rad: 206,
+        ox: "+4", config: "[Kr] 4d² 5s²", shells: [2, 8, 18, 10, 2],
+        disc: "Martin Heinrich Klaproth", year: "1789",
+        desc: "Metal con bajísima absorción de neutrones térmicos, lo que lo convierte en el material de revestimiento estándar para las barras de combustible en reactores nucleares. Su óxido es la circonita cúbica usada en joyería."
+      },
+      {
+        num: 41, sym: "Nb", name: "Niobio", latin: "Niobium", mass: 92.906, 
+        cat: "transition-metal", group: 5, period: 5, block: "d", phase: "solid",
+        density: 8.57, melt: 2750, boil: 5017, eneg: 1.6, rad: 198,
+        ox: "+5", config: "[Kr] 4d⁴ 5s¹", shells: [2, 8, 18, 12, 1],
+        disc: "Charles Hatchett", year: "1801",
+        desc: "Metal superconductor a temperaturas criogénicas. Se utiliza en los electroimanes más potentes del mundo (como en el Gran Colisionador de Hadrones del CERN) y en aleaciones para cohetes espaciales."
+      },
+      {
+        num: 42, sym: "Mo", name: "Molibdeno", latin: "Molybdaenum", mass: 95.95, 
+        cat: "transition-metal", group: 6, period: 5, block: "d", phase: "solid",
+        density: 10.22, melt: 2896, boil: 4912, eneg: 2.16, rad: 190,
+        ox: "+6", config: "[Kr] 4d⁵ 5s¹", shells: [2, 8, 18, 13, 1],
+        disc: "Carl Wilhelm Scheele", year: "1778",
+        desc: "Metal de alto punto de fusión. Se añade al acero para resistir presiones y temperaturas extremas en plataformas petrolíferas, blindajes militares y como catalizador petroquímico."
+      },
+      {
+        num: 43, sym: "Tc", name: "Tecnecio", latin: "Technetium", mass: 98, 
+        cat: "transition-metal", group: 7, period: 5, block: "d", phase: "synthetic",
+        density: 11.5, melt: 2430, boil: 4538, eneg: 1.9, rad: 183,
+        ox: "+7", config: "[Kr] 4d⁵ 5s²", shells: [2, 8, 18, 13, 2],
+        disc: "Emilio Segrè, Carlo Perrier", year: "1937",
+        desc: "El primer elemento producido artificialmente en la historia (de ahí su nombre). Su isótopo Tc-99m es el radiofármaco más utilizado en medicina nuclear para diagnósticos por imagen en todo el planeta."
+      },
+      {
+        num: 44, sym: "Ru", name: "Rutenio", latin: "Ruthenium", mass: 101.07, 
+        cat: "transition-metal", group: 8, period: 5, block: "d", phase: "solid",
+        density: 12.37, melt: 2607, boil: 4423, eneg: 2.2, rad: 178,
+        ox: "+3, +4", config: "[Kr] 4d⁷ 5s¹", shells: [2, 8, 18, 15, 1],
+        disc: "Karl Ernst Claus", year: "1844",
+        desc: "Metal del grupo del platino sumamente resistente al desgaste. Se usa en contactos eléctricos de alta durabilidad, discos duros para aumentar la densidad de grabación y en catalizadores químicos."
+      },
+      {
+        num: 45, sym: "Rh", name: "Rodio", latin: "Rhodium", mass: 102.91, 
+        cat: "transition-metal", group: 9, period: 5, block: "d", phase: "solid",
+        density: 12.41, melt: 2237, boil: 3968, eneg: 2.28, rad: 173,
+        ox: "+3", config: "[Kr] 4d⁸ 5s¹", shells: [2, 8, 18, 16, 1],
+        disc: "William Hyde Wollaston", year: "1804",
+        desc: "Uno de los metales preciosos más caros y escasos de la Tierra. Es el catalizador más eficiente para reducir las emisiones de óxidos de nitrógeno (NOx) en los tubos de escape de los vehículos."
+      },
+      {
+        num: 46, sym: "Pd", name: "Paladio", latin: "Palladium", mass: 106.42, 
+        cat: "transition-metal", group: 10, period: 5, block: "d", phase: "solid",
+        density: 12.02, melt: 1828.05, boil: 3236, eneg: 2.20, rad: 169,
+        ox: "+2, +4", config: "[Kr] 4d¹⁰", shells: [2, 8, 18, 18],
+        disc: "William Hyde Wollaston", year: "1803",
+        desc: "Metal noble con la asombrosa capacidad de absorber hasta 900 veces su propio volumen en gas hidrógeno. Indispensable en convertidores catalíticos, electrónica multicapa y joyería (oro blanco)."
+      },
+      {
+        num: 47, sym: "Ag", name: "Plata", latin: "Argentum", mass: 107.87, 
+        cat: "transition-metal", group: 11, period: 5, block: "d", phase: "solid",
+        density: 10.49, melt: 1234.93, boil: 2435, eneg: 1.93, rad: 165,
+        ox: "+1", config: "[Kr] 4d¹⁰ 5s¹", shells: [2, 8, 18, 18, 1],
+        disc: "Conocido desde la Antigüedad", year: "Prehistoria",
+        desc: "El mejor conductor térmico, eléctrico y el material más reflectante de luz visible entre todos los metales conocidos. Ampliamente usado en paneles solares, electrónica premium, joyería y medicina por su acción antibacteriana natural."
+      },
+      {
+        num: 48, sym: "Cd", name: "Cadmio", latin: "Cadmium", mass: 112.41, 
+        cat: "transition-metal", group: 12, period: 5, block: "d", phase: "solid",
+        density: 8.65, melt: 594.22, boil: 1040, eneg: 1.69, rad: 161,
+        ox: "+2", config: "[Kr] 4d¹⁰ 5s²", shells: [2, 8, 18, 18, 2],
+        disc: "Karl Samuel Leberecht Hermann, Friedrich Stromeyer", year: "1817",
+        desc: "Metal pesado tóxico utilizado históricamente en baterías recargables de Ni-Cd, pigmentos artísticos brillantes (amarillo y rojo de cadmio) y barras de control nuclear para absorber neutrones."
+      },
+      {
+        num: 49, sym: "In", name: "Indio", latin: "Indium", mass: 114.82, 
+        cat: "post-transition", group: 13, period: 5, block: "p", phase: "solid",
+        density: 7.31, melt: 429.75, boil: 2345, eneg: 1.78, rad: 156,
+        ox: "+3", config: "[Kr] 4d¹⁰ 5s² 5p¹", shells: [2, 8, 18, 18, 3],
+        disc: "Ferdinand Reich, Hieronymous Theodor Richter", year: "1863",
+        desc: "Metal muy blando que produce un 'grito' característico al doblarse. Su compuesto óxido de indio y estaño (ITO) es transparente y conductor eléctrico, imprescindible para todas las pantallas táctiles modernas de smartphones y monitores."
+      },
+      {
+        num: 50, sym: "Sn", name: "Estaño", latin: "Stannum", mass: 118.71, 
+        cat: "post-transition", group: 14, period: 5, block: "p", phase: "solid",
+        density: 7.287, melt: 505.08, boil: 2875, eneg: 1.96, rad: 145,
+        ox: "+2, +4", config: "[Kr] 4d¹⁰ 5s² 5p²", shells: [2, 8, 18, 18, 4],
+        disc: "Conocido desde la Antigüedad", year: "Prehistoria",
+        desc: "Metal maleable que inauguró la Edad del Bronce al alearse con cobre. Hoy en día es el material de soldadura estándar en toda la industria electrónica mundial y en el recubrimiento de latas de hojalata para alimentos."
+      },
+      {
+        num: 51, sym: "Sb", name: "Antimonio", latin: "Stibium", mass: 121.76, 
+        cat: "metalloid", group: 15, period: 5, block: "p", phase: "solid",
+        density: 6.685, melt: 903.78, boil: 1860, eneg: 2.05, rad: 133,
+        ox: "-3, +3, +5", config: "[Kr] 4d¹⁰ 5s² 5p³", shells: [2, 8, 18, 18, 5],
+        disc: "Conocido desde la Antigüedad", year: "Prehistoria",
+        desc: "Metaloide lustroso que se expande ligeramente al solidificarse. Utilizado en aleaciones de baterías de plomo-ácido, retardantes de fuego y en detectores infrarrojos avanzados."
+      },
+      {
+        num: 52, sym: "Te", name: "Telurio", latin: "Tellurium", mass: 127.60, 
+        cat: "metalloid", group: 16, period: 5, block: "p", phase: "solid",
+        density: 6.232, melt: 722.66, boil: 1261, eneg: 2.1, rad: 123,
+        ox: "-2, +4, +6", config: "[Kr] 4d¹⁰ 5s² 5p⁴", shells: [2, 8, 18, 18, 6],
+        disc: "Franz-Joseph Müller von Reichenstein", year: "1782",
+        desc: "Metaloide quebradizo y raro. Es el componente clave del telururo de cadmio (CdTe), una de las tecnologías de película delgada más eficientes para paneles solares y dispositivos termoeléctricos."
+      },
+      {
+        num: 53, sym: "I", name: "Yodo", latin: "Iodum", mass: 126.90, 
+        cat: "halogen", group: 17, period: 5, block: "p", phase: "solid",
+        density: 4.93, melt: 386.85, boil: 457.4, eneg: 2.66, rad: 115,
+        ox: "-1, +1, +3, +5, +7", config: "[Kr] 4d¹⁰ 5s² 5p⁵", shells: [2, 8, 18, 18, 7],
+        disc: "Bernard Courtois", year: "1811",
+        desc: "Sólido oscuro que sublima en un espectacular vapor violeta. Es un oligoelemento indispensable para que la glándula tiroides humana sintetice hormonas metabólicas. Se añade a la sal de mesa yucatada para prevenir el bocio."
+      },
+      {
+        num: 54, sym: "Xe", name: "Xenón", latin: "Xenon", mass: 131.29, 
+        cat: "noble-gas", group: 18, period: 5, block: "p", phase: "gas",
+        density: 5.887, melt: 161.4, boil: 165.03, eneg: 2.6, rad: 108,
+        ox: "0, +2, +4, +6", config: "[Kr] 4d¹⁰ 5s² 5p⁶", shells: [2, 8, 18, 18, 8],
+        disc: "Sir William Ramsay, Morris Travers", year: "1898",
+        desc: "Gas noble denso utilizado como propulsor de iones en satélites y sondas de exploración del espacio profundo (motores iónicos), así como en lámparas de cine de alta intensidad y anestésico neuroprotector."
+      },
+      {
+        num: 55, sym: "Cs", name: "Cesio", latin: "Caesium", mass: 132.91, 
+        cat: "alkali-metal", group: 1, period: 6, block: "s", phase: "solid",
+        density: 1.93, melt: 301.59, boil: 944, eneg: 0.79, rad: 298,
+        ox: "+1", config: "[Xe] 6s¹", shells: [2, 8, 18, 18, 8, 1],
+        disc: "Robert Bunsen, Gustav Kirchhoff", year: "1860",
+        desc: "El metal más electropositivo y reactivo. La frecuencia de resonancia de los átomos de Cesio-133 (9 192 631 770 Hz) define formalmente el 'segundo' en el Sistema Internacional, siendo el corazón de los satélites GPS."
+      },
+      {
+        num: 56, sym: "Ba", name: "Bario", latin: "Barium", mass: 137.33, 
+        cat: "alkaline-earth", group: 2, period: 6, block: "s", phase: "solid",
+        density: 3.51, melt: 1000, boil: 2170, eneg: 0.89, rad: 253,
+        ox: "+2", config: "[Xe] 6s²", shells: [2, 8, 18, 18, 8, 2],
+        disc: "Carl Wilhelm Scheele", year: "1774",
+        desc: "Metal pesado y reactivo. Su compuesto insoluble, el sulfato de bario, es el medio de contraste radiológico por excelencia para radiografías del tracto digestivo humano, además de usarse en lodos de perforación petrolífera."
+      },
+      {
+        num: 57, sym: "La", name: "Lantano", latin: "Lanthanum", mass: 138.91, 
+        cat: "lanthanide", group: 3, period: 6, block: "f", phase: "solid",
+        density: 6.145, melt: 1193, boil: 3737, eneg: 1.1, rad: 226,
+        ox: "+3", config: "[Xe] 5d¹ 6s²", shells: [2, 8, 18, 18, 9, 2],
+        disc: "Carl Gustaf Mosander", year: "1839",
+        desc: "Primer elemento de la serie de los lantánidos. Clave en los electrodos de baterías de hidruro de níquel (NiMH) para coches híbridos, cristales ópticos para cámaras de cine de alta gama e iluminación de estudio."
+      },
+      {
+        num: 58, sym: "Ce", name: "Cerio", latin: "Cerium", mass: 140.12, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 6.77, melt: 1068, boil: 3716, eneg: 1.12, rad: 210,
+        ox: "+3, +4", config: "[Xe] 4f¹ 5d¹ 6s²", shells: [2, 8, 18, 19, 9, 2],
+        disc: "Martin Heinrich Klaproth, Jöns Jacob Berzelius", year: "1803",
+        desc: "El lantánido más abundante. Su óxido es el agente de pulido de precisión más empleado para pantallas y lentes ópticas, y es el componente pirofórico de las piedras de los encendedores."
+      },
+      {
+        num: 59, sym: "Pr", name: "Praseodimio", latin: "Praseodymium", mass: 140.91, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 6.77, melt: 1208, boil: 3793, eneg: 1.13, rad: 247,
+        ox: "+3", config: "[Xe] 4f³ 6s²", shells: [2, 8, 18, 21, 8, 2],
+        disc: "Carl Auer von Welsbach", year: "1885",
+        desc: "Metal de tierras raras utilizado en imanes de neodimio-praseodimio de altísima potencia para aerogeneradores marinos y en las gafas de protección de soldadores para bloquear los rayos UV nocivos."
+      },
+      {
+        num: 60, sym: "Nd", name: "Neodimio", latin: "Neodymium", mass: 144.24, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 7.01, melt: 1297, boil: 3347, eneg: 1.14, rad: 206,
+        ox: "+3", config: "[Xe] 4f⁴ 6s²", shells: [2, 8, 18, 22, 8, 2],
+        disc: "Carl Auer von Welsbach", year: "1885",
+        desc: "El rey de los imanes permanentes. Las aleaciones de NdFeB generan campos magnéticos ultrapotentes en motores de coches eléctricos, turbinas eólicas, auriculares de alta fidelidad y discos duros."
+      },
+      {
+        num: 61, sym: "Pm", name: "Prometio", latin: "Promethium", mass: 145, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "synthetic",
+        density: 7.26, melt: 1315, boil: 3273, eneg: 1.13, rad: 205,
+        ox: "+3", config: "[Xe] 4f⁵ 6s²", shells: [2, 8, 18, 23, 8, 2],
+        disc: "Jacob A. Marinsky, Lawrence E. Glendenin", year: "1945",
+        desc: "El único lantánido radiactivo sin isótopos estables. Utilizado en microbaterías nucleares de larga duración para sondas espaciales y marcapasos experimentales."
+      },
+      {
+        num: 62, sym: "Sm", name: "Samario", latin: "Samarium", mass: 150.36, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 7.52, melt: 1345, boil: 2067, eneg: 1.17, rad: 238,
+        ox: "+3", config: "[Xe] 4f⁶ 6s²", shells: [2, 8, 18, 24, 8, 2],
+        disc: "Lecoq de Boisbaudran", year: "1879",
+        desc: "Utilizado en imanes de samario-cobalto resistentes a temperaturas extremas sin perder su magnetización (como en misiles y naves espaciales) y en fármacos radioinmunoterápicos."
+      },
+      {
+        num: 63, sym: "Eu", name: "Europio", latin: "Europium", mass: 151.96, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 5.244, melt: 1099, boil: 1802, eneg: 1.2, rad: 231,
+        ox: "+2, +3", config: "[Xe] 4f⁷ 6s²", shells: [2, 8, 18, 25, 8, 2],
+        disc: "Eugène-Anatole Demarçay", year: "1901",
+        desc: "El elemento fosforescente rojo por excelencia. Es el responsable del color rojo brillante en las pantallas de televisión y monitores LED, así como de las tintas antifalsificación fluorescentes de los billetes de euro."
+      },
+      {
+        num: 64, sym: "Gd", name: "Gadolinio", latin: "Gadolinium", mass: 157.25, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 7.90, melt: 1585, boil: 3546, eneg: 1.2, rad: 233,
+        ox: "+3", config: "[Xe] 4f⁷ 5d¹ 6s²", shells: [2, 8, 18, 25, 9, 2],
+        disc: "Jean Charles Galissard de Marignac", year: "1880",
+        desc: "Metal fuertemente paramagnético a temperatura ambiente. Sus quelatos son el estándar médico mundial como agentes de contraste intravenoso para Resonancias Magnéticas (RMN)."
+      },
+      {
+        num: 65, sym: "Tb", name: "Terbio", latin: "Terbium", mass: 158.93, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 8.23, melt: 1629, boil: 3503, eneg: 1.2, rad: 225,
+        ox: "+3", config: "[Xe] 4f⁹ 6s²", shells: [2, 8, 18, 27, 8, 2],
+        disc: "Carl Gustaf Mosander", year: "1843",
+        desc: "Elemento luminiscente verde clave para pantallas y lámparas fluorescentes. Su aleación Terfenol-D posee la magnetostricción más alta conocida, cambiando de forma ante campos magnéticos para sonares navales."
+      },
+      {
+        num: 66, sym: "Dy", name: "Disprosio", latin: "Dysprosium", mass: 162.50, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 8.54, melt: 1680, boil: 2840, eneg: 1.22, rad: 228,
+        ox: "+3", config: "[Xe] 4f¹⁰ 6s²", shells: [2, 8, 18, 28, 8, 2],
+        disc: "Lecoq de Boisbaudran", year: "1886",
+        desc: "Posee una de las susceptibilidades magnéticas más altas del universo. Se añade a los imanes de neodimio de motores de vehículos eléctricos para evitar que se desmagneticen bajo calor intenso."
+      },
+      {
+        num: 67, sym: "Ho", name: "Holmio", latin: "Holmium", mass: 164.93, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 8.79, melt: 1734, boil: 2993, eneg: 1.23, rad: 226,
+        ox: "+3", config: "[Xe] 4f¹¹ 6s²", shells: [2, 8, 18, 29, 8, 2],
+        disc: "Marc Delafontaine, Jacques-Louis Soret, Per Teodor Cleve", year: "1878",
+        desc: "Tiene el mayor momento magnético entre todos los elementos naturales. Se emplea en concentradores de flujo magnético y en láseres de holmio para cirugía urológica y fragmentación de cálculos renales."
+      },
+      {
+        num: 68, sym: "Er", name: "Erbio", latin: "Erbium", mass: 167.26, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 9.066, melt: 1802, boil: 3141, eneg: 1.24, rad: 226,
+        ox: "+3", config: "[Xe] 4f¹² 6s²", shells: [2, 8, 18, 30, 8, 2],
+        disc: "Carl Gustaf Mosander", year: "1843",
+        desc: "El amplificador del Internet global. Los amplificadores de fibra dopada con erbio (EDFA) potencian las señales de luz en los cables de fibra óptica submarinos que conectan continentes enteros."
+      },
+      {
+        num: 69, sym: "Tm", name: "Tulio", latin: "Thulium", mass: 168.93, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 9.32, melt: 1818, boil: 2223, eneg: 1.25, rad: 222,
+        ox: "+3", config: "[Xe] 4f¹³ 6s²", shells: [2, 8, 18, 31, 8, 2],
+        disc: "Per Teodor Cleve", year: "1879",
+        desc: "El lantánido natural más escaso. Se utiliza como fuente de radiación portátil en equipos de rayos X para zonas remotas y en láseres quirúrgicos de alta precisión."
+      },
+      {
+        num: 70, sym: "Yb", name: "Iterbio", latin: "Ytterbium", mass: 173.05, 
+        cat: "lanthanide", group: null, period: 6, block: "f", phase: "solid",
+        density: 6.90, melt: 1097, boil: 1469, eneg: 1.1, rad: 222,
+        ox: "+3", config: "[Xe] 4f¹⁴ 6s²", shells: [2, 8, 18, 32, 8, 2],
+        disc: "Jean Charles Galissard de Marignac", year: "1878",
+        desc: "Utilizado en los relojes atómicos de celosía óptica más precisos del mundo (capaces de no retrasar ni un segundo en la edad del universo), láseres industriales y sensores de tensión sísmica."
+      },
+      {
+        num: 71, sym: "Lu", name: "Lutecio", latin: "Lutetium", mass: 174.97, 
+        cat: "lanthanide", group: null, period: 6, block: "d", phase: "solid",
+        density: 9.841, melt: 1925, boil: 3675, eneg: 1.27, rad: 217,
+        ox: "+3", config: "[Xe] 4f¹⁴ 5d¹ 6s²", shells: [2, 8, 18, 32, 9, 2],
+        disc: "Georges Urbain, Carl Auer von Welsbach", year: "1907",
+        desc: "El elemento más caro y denso de los lantánidos. Se utiliza en centelladores para tomografías por emisión de positrones (PET) en medicina nuclear y como catalizador en el craqueo del petróleo."
+      },
+      {
+        num: 72, sym: "Hf", name: "Hafnio", latin: "Hafnium", mass: 178.49, 
+        cat: "transition-metal", group: 4, period: 6, block: "d", phase: "solid",
+        density: 13.31, melt: 2506, boil: 4876, eneg: 1.3, rad: 208,
+        ox: "+4", config: "[Xe] 4f¹⁴ 5d² 6s²", shells: [2, 8, 18, 32, 10, 2],
+        disc: "Dirk Coster, George de Hevesy", year: "1923",
+        desc: "Metal con altísima afinidad para capturar neutrones, ideal para barras de control en submarinos nucleares. Su óxido es un dieléctrico de alta constante (high-k) que permitió fabricar los transistores nanométricos modernos."
+      },
+      {
+        num: 73, sym: "Ta", name: "Tántalo", latin: "Tantalum", mass: 180.95, 
+        cat: "transition-metal", group: 5, period: 6, block: "d", phase: "solid",
+        density: 16.69, melt: 3290, boil: 5731, eneg: 1.5, rad: 200,
+        ox: "+5", config: "[Xe] 4f¹⁴ 5d³ 6s²", shells: [2, 8, 18, 32, 11, 2],
+        disc: "Anders Gustaf Ekeberg", year: "1802",
+        desc: "Metal resistente a la corrosión ácida absoluta. Sus condensadores en miniatura de alta capacidad están presentes en prácticamente todos los smartphones, tablets y ordenadores portátiles del planeta."
+      },
+      {
+        num: 74, sym: "W", name: "Wolframio", latin: "Wolframium", mass: 183.84, 
+        cat: "transition-metal", group: 6, period: 6, block: "d", phase: "solid",
+        density: 19.25, melt: 3695, boil: 5828, eneg: 2.36, rad: 193,
+        ox: "+6", config: "[Xe] 4f¹⁴ 5d⁴ 6s²", shells: [2, 8, 18, 32, 12, 2],
+        disc: "Juan José y Fausto Elhuyar", year: "1783",
+        desc: "Tiene el punto de fusión más alto de todos los metales (3422 °C) y la mayor resistencia a la tracción a más de 1650 °C. Utilizado en filamentos, blindajes balísticos y brocas ultraduras de carburo de tungsteno."
+      },
+      {
+        num: 75, sym: "Re", name: "Renio", latin: "Rhenium", mass: 186.21, 
+        cat: "transition-metal", group: 7, period: 6, block: "d", phase: "solid",
+        density: 21.02, melt: 3459, boil: 5869, eneg: 1.9, rad: 188,
+        ox: "+7", config: "[Xe] 4f¹⁴ 5d⁵ 6s²", shells: [2, 8, 18, 32, 13, 2],
+        disc: "Masataka Ogawa, Walter Noddack, Ida Tacke", year: "1925",
+        desc: "Metal hiperdenso y resistente a la fatiga térmica. Se añade en superaleaciones monocristalinas para los álabes de turbinas de motores a reacción de aviones comerciales y militares."
+      },
+      {
+        num: 76, sym: "Os", name: "Osmio", latin: "Osmium", mass: 190.23, 
+        cat: "transition-metal", group: 8, period: 6, block: "d", phase: "solid",
+        density: 22.59, melt: 3306, boil: 5285, eneg: 2.2, rad: 185,
+        ox: "+4, +8", config: "[Xe] 4f¹⁴ 5d⁶ 6s²", shells: [2, 8, 18, 32, 14, 2],
+        disc: "Smithson Tennant", year: "1803",
+        desc: "El elemento natural más denso de toda la tabla periódica (el doble de denso que el plomo; un cubo de 30 cm pesaría casi 600 kg). Muy duro, se usa en contactos eléctricos de por vida y puntas de estilográficas de lujo."
+      },
+      {
+        num: 77, sym: "Ir", name: "Iridio", latin: "Iridium", mass: 192.22, 
+        cat: "transition-metal", group: 9, period: 6, block: "d", phase: "solid",
+        density: 22.56, melt: 2719, boil: 4701, eneg: 2.20, rad: 180,
+        ox: "+3, +4", config: "[Xe] 4f¹⁴ 5d⁷ 6s²", shells: [2, 8, 18, 32, 15, 2],
+        disc: "Smithson Tennant", year: "1803",
+        desc: "El metal más resistente a la corrosión química y altas temperaturas. Famoso por la capa geológica de iridio que demostró el impacto del asteroide que extinguió a los dinosaurios. Clave en bujías aeronáuticas y crisoles."
+      },
+      {
+        num: 78, sym: "Pt", name: "Platino", latin: "Platinum", mass: 195.08, 
+        cat: "transition-metal", group: 10, period: 6, block: "d", phase: "solid",
+        density: 21.45, melt: 2041.4, boil: 4098, eneg: 2.28, rad: 177,
+        ox: "+2, +4", config: "[Xe] 4f¹⁴ 5d⁹ 6s¹", shells: [2, 8, 18, 32, 17, 1],
+        disc: "Antonio de Ulloa", year: "1735",
+        desc: "Metal precioso altamente codiciado y extraordinario catalizador químico. Se usa en catalizadores de automóviles, joyería de alta gama, termopares de precisión y fármacos quimioterápicos contra el cáncer (cisplatino)."
+      },
+      {
+        num: 79, sym: "Au", name: "Oro", latin: "Aurum", mass: 196.97, 
+        cat: "transition-metal", group: 11, period: 6, block: "d", phase: "solid",
+        density: 19.30, melt: 1337.33, boil: 3129, eneg: 2.54, rad: 174,
+        ox: "+1, +3", config: "[Xe] 4f¹⁴ 5d¹⁰ 6s¹", shells: [2, 8, 18, 32, 18, 1],
+        disc: "Conocido desde la Antigüedad", year: "Prehistoria",
+        desc: "El metal más maleable y dúctil que existe (un solo gramo puede estirarse en un hilo de 2 km). Inalterable ante el aire y la humedad, es el estándar monetario histórico universal, rey de la joyería y conector en microelectrónica de satélites."
+      },
+      {
+        num: 80, sym: "Hg", name: "Mercurio", latin: "Hydrargyrum", mass: 200.59, 
+        cat: "transition-metal", group: 12, period: 6, block: "d", phase: "liquid",
+        density: 13.534, melt: 234.32, boil: 629.88, eneg: 2.00, rad: 171,
+        ox: "+1, +2", config: "[Xe] 4f¹⁴ 5d¹⁰ 6s²", shells: [2, 8, 18, 32, 18, 2],
+        disc: "Conocido desde la Antigüedad", year: "Prehistoria",
+        desc: "El único metal líquido a temperatura ambiente ('plata líquida'). Se utilizó tradicionalmente en termómetros, barómetros y amalgamas dentales, aunque hoy está restringido por su toxicidad neurológica acumulativa."
+      },
+      {
+        num: 81, sym: "Tl", name: "Talio", latin: "Thallium", mass: 204.38, 
+        cat: "post-transition", group: 13, period: 6, block: "p", phase: "solid",
+        density: 11.85, melt: 577, boil: 1746, eneg: 1.62, rad: 156,
+        ox: "+1, +3", config: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹", shells: [2, 8, 18, 32, 18, 3],
+        disc: "William Crookes", year: "1861",
+        desc: "Metal muy blando y maleable, altamente tóxico. Utilizado en detectores de radiación gamma, cristales especiales con alto índice de refracción y en gammagrafías cardíacas de esfuerzo."
+      },
+      {
+        num: 82, sym: "Pb", name: "Plomo", latin: "Plumbum", mass: 207.2, 
+        cat: "post-transition", group: 14, period: 6, block: "p", phase: "solid",
+        density: 11.34, melt: 600.61, boil: 2022, eneg: 2.33, rad: 154,
+        ox: "+2, +4", config: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²", shells: [2, 8, 18, 32, 18, 4],
+        disc: "Conocido desde la Antigüedad", year: "Prehistoria",
+        desc: "Metal pesado blando y denso. Su alta densidad lo hace insustituible como escudo protector contra rayos X y radiación gamma, además de seguir siendo la base de las baterías de arranque de vehículos a motor."
+      },
+      {
+        num: 83, sym: "Bi", name: "Bismuto", latin: "Bismuthum", mass: 208.98, 
+        cat: "post-transition", group: 15, period: 6, block: "p", phase: "solid",
+        density: 9.78, melt: 544.7, boil: 1837, eneg: 2.02, rad: 143,
+        ox: "+3, +5", config: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³", shells: [2, 8, 18, 32, 18, 5],
+        disc: "Claude François Geoffroy", year: "1753",
+        desc: "Metal fascinante que forma hermosos cristales iridiscentes en escalera con colores del arcoíris al oxidarse superficialmente. Es el elemento pesado más seguro (no tóxico), usado en protectores gástricos (Pepto-Bismol) y fusibles contra incendios."
+      },
+      {
+        num: 84, sym: "Po", name: "Polonio", latin: "Polonium", mass: 209, 
+        cat: "post-transition", group: 16, period: 6, block: "p", phase: "solid",
+        density: 9.196, melt: 527, boil: 1235, eneg: 2.0, rad: 135,
+        ox: "+2, +4", config: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴", shells: [2, 8, 18, 32, 18, 6],
+        disc: "Marie Curie, Pierre Curie", year: "1898",
+        desc: "Elemento intensamente radiactivo descubierto por Marie Curie y nombrado en honor a su patria natal. Emite partículas alfa con gran energía, usándose como fuente termoeléctrica en satélites lunares y eliminador de electricidad estática."
+      },
+      {
+        num: 85, sym: "At", name: "Ástato", latin: "Astatium", mass: 210, 
+        cat: "halogen", group: 17, period: 6, block: "p", phase: "solid",
+        density: 6.35, melt: 575, boil: 610, eneg: 2.2, rad: 127,
+        ox: "-1, +1, +5", config: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵", shells: [2, 8, 18, 32, 18, 7],
+        disc: "Dale R. Corson, Kenneth Ross MacKenzie, Emilio Segrè", year: "1940",
+        desc: "El elemento natural más raro de la corteza terrestre (se estima que hay menos de 30 gramos en todo el planeta a la vez). Se investiga su isótopo At-211 para terapias alfa dirigidas contra células cancerígenas."
+      },
+      {
+        num: 86, sym: "Rn", name: "Radón", latin: "Radon", mass: 222, 
+        cat: "noble-gas", group: 18, period: 6, block: "p", phase: "gas",
+        density: 9.73, melt: 202, boil: 211.3, eneg: 2.2, rad: 120,
+        ox: "0, +2", config: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶", shells: [2, 8, 18, 32, 18, 8],
+        disc: "Friedrich Ernst Dorn", year: "1900",
+        desc: "Gas noble radiactivo e incoloro que surge de la descomposición natural del uranio y radio en rocas graníticas del suelo. Es objeto de vigilancia en salud ambiental en sótanos y viviendas poco ventiladas."
+      },
+      {
+        num: 87, sym: "Fr", name: "Francio", latin: "Francium", mass: 223, 
+        cat: "alkali-metal", group: 1, period: 7, block: "s", phase: "solid",
+        density: 1.87, melt: 300, boil: 950, eneg: 0.7, rad: 348,
+        ox: "+1", config: "[Rn] 7s¹", shells: [2, 8, 18, 32, 18, 8, 1],
+        disc: "Marguerite Perey", year: "1939",
+        desc: "El segundo elemento más escaso de la naturaleza tras el ástato. Es el metal alcalino más inestable y radiactivo, existiendo apenas fracciones de segundo antes de desintegrarse, objeto de estudio en física cuántica fundamental."
+      },
+      {
+        num: 88, sym: "Ra", name: "Radio", latin: "Radium", mass: 226, 
+        cat: "alkaline-earth", group: 2, period: 7, block: "s", phase: "solid",
+        density: 5.5, melt: 1233, boil: 2010, eneg: 0.9, rad: 283,
+        ox: "+2", config: "[Rn] 7s²", shells: [2, 8, 18, 32, 18, 8, 2],
+        disc: "Marie Curie, Pierre Curie", year: "1898",
+        desc: "Famoso por su luminiscencia radiactiva verde pálida. Revolucionó los primeros tratamientos radioterapéuticos del cáncer y la comprensión de la física nuclear, aunque su manipulación causó graves enfermedades en sus pioneros."
+      },
+      {
+        num: 89, sym: "Ac", name: "Actinio", latin: "Actinium", mass: 227, 
+        cat: "actinide", group: 3, period: 7, block: "f", phase: "solid",
+        density: 10.07, melt: 1500, boil: 3500, eneg: 1.1, rad: 260,
+        ox: "+3", config: "[Rn] 6d¹ 7s²", shells: [2, 8, 18, 32, 18, 9, 2],
+        disc: "Friedrich Oskar Giesel", year: "1902",
+        desc: "Da nombre a la serie de los actínidos. Es un potente emisor de radiación que brilla en la oscuridad con una misteriosa luz azulada. Se usa en generadores termoeléctricos y medicina contra el cáncer."
+      },
+      {
+        num: 90, sym: "Th", name: "Torio", latin: "Thorium", mass: 232.04, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "solid",
+        density: 11.72, melt: 2115, boil: 5061, eneg: 1.3, rad: 237,
+        ox: "+4", config: "[Rn] 6d² 7s²", shells: [2, 8, 18, 32, 18, 10, 2],
+        disc: "Jöns Jacob Berzelius", year: "1829",
+        desc: "Elemento radiactivo abundante nombrado en honor a Thor. Considerado el combustible nuclear del futuro por ser más seguro, abundante y generar muchos menos residuos radiactivos de larga vida que el uranio."
+      },
+      {
+        num: 91, sym: "Pa", name: "Protactinio", latin: "Protactinium", mass: 231.04, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "solid",
+        density: 15.37, melt: 1841, boil: 4300, eneg: 1.5, rad: 243,
+        ox: "+5", config: "[Rn] 5f² 6d¹ 7s²", shells: [2, 8, 18, 32, 20, 9, 2],
+        disc: "William Crookes, Otto Hahn, Lise Meitner", year: "1913",
+        desc: "Metal actínido denso y plateado. Es un producto intermedio en la cadena de desintegración del uranio, utilizado en geología para datar sedimentos marinos de hasta 120 000 años de antigüedad."
+      },
+      {
+        num: 92, sym: "U", name: "Uranio", latin: "Uranium", mass: 238.03, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "solid",
+        density: 19.1, melt: 1405.3, boil: 4404, eneg: 1.38, rad: 240,
+        ox: "+4, +6", config: "[Rn] 5f³ 6d¹ 7s²", shells: [2, 8, 18, 32, 21, 9, 2],
+        disc: "Martin Heinrich Klaproth", year: "1789",
+        desc: "El combustible primordial de la era atómica. Su isótopo U-235 es el único nucleido fisionable natural, alimentando reactores de energía nuclear que suministran electricidad a millones de hogares."
+      },
+      {
+        num: 93, sym: "Np", name: "Neptunio", latin: "Neptunium", mass: 237, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "synthetic",
+        density: 20.45, melt: 917, boil: 4273, eneg: 1.36, rad: 221,
+        ox: "+5", config: "[Rn] 5f⁴ 6d¹ 7s²", shells: [2, 8, 18, 32, 22, 9, 2],
+        disc: "Edwin McMillan, Philip H. Abelson", year: "1940",
+        desc: "El primer elemento transuránico sintético producido en laboratorio. Se forma en reactores nucleares como subproducto y se usa en detectores de neutrones de alta energía."
+      },
+      {
+        num: 94, sym: "Pu", name: "Plutonio", latin: "Plutonium", mass: 244, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "synthetic",
+        density: 19.86, melt: 912.5, boil: 3505, eneg: 1.28, rad: 243,
+        ox: "+4", config: "[Rn] 5f⁶ 7s²", shells: [2, 8, 18, 32, 24, 8, 2],
+        disc: "Glenn T. Seaborg, Arthur Wahl, Joseph W. Kennedy, Edwin McMillan", year: "1940",
+        desc: "Elemento fisible clave para armas nucleares y reactores reproductores. Su isótopo Pu-238 es la batería termoeléctrica que impulsa las sondas espaciales Voyager, New Horizons y los rovers de Marte como Curiosity y Perseverance."
+      },
+      {
+        num: 95, sym: "Am", name: "Americio", latin: "Americium", mass: 243, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "synthetic",
+        density: 13.67, melt: 1449, boil: 2880, eneg: 1.3, rad: 244,
+        ox: "+3", config: "[Rn] 5f⁷ 7s²", shells: [2, 8, 18, 32, 25, 8, 2],
+        disc: "Glenn T. Seaborg, Ralph A. James, Leon O. Morgan, Albert Ghiorso", year: "1944",
+        desc: "Elemento sintético que salva vidas a diario: una diminuta fracción de microgramo de Am-241 se encuentra en los detectores de humo domésticos de ionización en hogares de todo el mundo."
+      },
+      {
+        num: 96, sym: "Cm", name: "Curio", latin: "Curium", mass: 247, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "synthetic",
+        density: 13.51, melt: 1613, boil: 3383, eneg: 1.3, rad: 245,
+        ox: "+3", config: "[Rn] 5f⁷ 6d¹ 7s²", shells: [2, 8, 18, 32, 25, 9, 2],
+        disc: "Glenn T. Seaborg, Ralph A. James, Albert Ghiorso", year: "1944",
+        desc: "Nombrado en honor a Marie y Pierre Curie. Es un emisor alfa tan intenso que brilla con calor propio rojo cereza. Se usó en los espectrómetros de rayos X de los robots exploradores de Marte."
+      },
+      {
+        num: 97, sym: "Bk", name: "Berkelio", latin: "Berkelium", mass: 247, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "synthetic",
+        density: 14.78, melt: 1259, boil: 2900, eneg: 1.3, rad: 244,
+        ox: "+3, +4", config: "[Rn] 5f⁹ 7s²", shells: [2, 8, 18, 32, 27, 8, 2],
+        disc: "Lawrence Berkeley National Laboratory", year: "1949",
+        desc: "Sintetizado bombardeando americio con partículas alfa. Su principal aplicación es servir de blanco diana para sintetizar elementos aún más pesados, como el Teneso (elemento 117)."
+      },
+      {
+        num: 98, sym: "Cf", name: "Californio", latin: "Californium", mass: 251, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "synthetic",
+        density: 15.1, melt: 1173, boil: 1743, eneg: 1.3, rad: 245,
+        ox: "+3", config: "[Rn] 5f¹⁰ 7s²", shells: [2, 8, 18, 32, 28, 8, 2],
+        disc: "Lawrence Berkeley National Laboratory", year: "1950",
+        desc: "Uno de los emisores de neutrones más potentes que existen (un microgramo emite 170 millones de neutrones por minuto). Empleado para encender reactores nucleares y detectar explosivos y fisuras en aeronaves."
+      },
+      {
+        num: 99, sym: "Es", name: "Einstenio", latin: "Einsteinium", mass: 252, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "synthetic",
+        density: 8.84, melt: 1133, boil: 1269, eneg: 1.3, rad: 245,
+        ox: "+3", config: "[Rn] 5f¹¹ 7s²", shells: [2, 8, 18, 32, 29, 8, 2],
+        disc: "Albert Ghiorso et al.", year: "1952",
+        desc: "Descubierto en los restos de la primera prueba termonuclear de bomba de hidrógeno ('Ivy Mike'). Nombrado en honor al gran físico Albert Einstein. Usado exclusivamente en investigación cuántica."
+      },
+      {
+        num: 100, sym: "Fm", name: "Fermio", latin: "Fermium", mass: 257, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "synthetic",
+        density: null, melt: 1800, boil: null, eneg: 1.3, rad: null,
+        ox: "+3", config: "[Rn] 5f¹² 7s²", shells: [2, 8, 18, 32, 30, 8, 2],
+        disc: "Albert Ghiorso et al.", year: "1952",
+        desc: "El elemento más pesado que puede sintetizarse mediante captura consecutiva de neutrones. Nombrado en honor al pionero nuclear Enrico Fermi."
+      },
+      {
+        num: 101, sym: "Md", name: "Mendelevio", latin: "Mendelevium", mass: 258, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "synthetic",
+        density: null, melt: 1100, boil: null, eneg: 1.3, rad: null,
+        ox: "+2, +3", config: "[Rn] 5f¹³ 7s²", shells: [2, 8, 18, 32, 31, 8, 2],
+        disc: "Albert Ghiorso, Glenn T. Seaborg et al.", year: "1955",
+        desc: "Nombrado en honor al creador de la tabla periódica moderna, Dmitri Mendeléyev. Fue el primer elemento sintetizado átomo por átomo en un acelerador de partículas."
+      },
+      {
+        num: 102, sym: "No", name: "Nobelio", latin: "Nobelium", mass: 259, 
+        cat: "actinide", group: null, period: 7, block: "f", phase: "synthetic",
+        density: null, melt: 1100, boil: null, eneg: 1.3, rad: null,
+        ox: "+2, +3", config: "[Rn] 5f¹⁴ 7s²", shells: [2, 8, 18, 32, 32, 8, 2],
+        disc: "Joint Institute for Nuclear Research (JINR)", year: "1966",
+        desc: "Nombrado en honor a Alfred Nobel, el creador de los Premios Nobel y de la dinamita. Elemento metálico radiactivo de vida corta."
+      },
+      {
+        num: 103, sym: "Lr", name: "Laurencio", latin: "Lawrencium", mass: 266, 
+        cat: "actinide", group: null, period: 7, block: "d", phase: "synthetic",
+        density: null, melt: 1900, boil: null, eneg: 1.3, rad: null,
+        ox: "+3", config: "[Rn] 5f¹⁴ 7s² 7p¹", shells: [2, 8, 18, 32, 32, 8, 3],
+        disc: "Albert Ghiorso et al.", year: "1961",
+        desc: "Último elemento de los actínidos, nombrado en honor a Ernest Lawrence, inventor del ciclotrón. Su comportamiento químico confirma la culminación del llenado de los orbitales 5f."
+      },
+      {
+        num: 104, sym: "Rf", name: "Rutherfordio", latin: "Rutherfordium", mass: 267, 
+        cat: "transition-metal", group: 4, period: 7, block: "d", phase: "synthetic",
+        density: 23.2, melt: 2400, boil: 5800, eneg: null, rad: null,
+        ox: "+4", config: "[Rn] 5f¹⁴ 6d² 7s²", shells: [2, 8, 18, 32, 32, 10, 2],
+        disc: "JINR / Lawrence Berkeley Lab", year: "1969",
+        desc: "Primer elemento transactínido (superpesado). Nombrado en honor a Ernest Rutherford, padre de la física nuclear. Es sumamente inestable y radiactivo."
+      },
+      {
+        num: 105, sym: "Db", name: "Dubnio", latin: "Dubnium", mass: 268, 
+        cat: "transition-metal", group: 5, period: 7, block: "d", phase: "synthetic",
+        density: 29.3, melt: null, boil: null, eneg: null, rad: null,
+        ox: "+5", config: "[Rn] 5f¹⁴ 6d³ 7s²", shells: [2, 8, 18, 32, 32, 11, 2],
+        disc: "JINR / Lawrence Berkeley Lab", year: "1970",
+        desc: "Nombrado en honor a Dubna (Rusia), sede del instituto de física nuclear JINR. Elemento sintético estudiado para comprender los efectos relativistas en electrones de valencia."
+      },
+      {
+        num: 106, sym: "Sg", name: "Seaborgio", latin: "Seaborgium", mass: 269, 
+        cat: "transition-metal", group: 6, period: 7, block: "d", phase: "synthetic",
+        density: 35.0, melt: null, boil: null, eneg: null, rad: null,
+        ox: "+6", config: "[Rn] 5f¹⁴ 6d⁴ 7s²", shells: [2, 8, 18, 32, 32, 12, 2],
+        disc: "Lawrence Berkeley Laboratory", year: "1974",
+        desc: "Primer elemento nombrado en honor a una persona viva en ese momento, el premio Nobel Glenn T. Seaborg, pionero en el descubrimiento de diez elementos transuránicos."
+      },
+      {
+        num: 107, sym: "Bh", name: "Bohrio", latin: "Bohrium", mass: 270, 
+        cat: "transition-metal", group: 7, period: 7, block: "d", phase: "synthetic",
+        density: 37.1, melt: null, boil: null, eneg: null, rad: null,
+        ox: "+7", config: "[Rn] 5f¹⁴ 6d⁵ 7s²", shells: [2, 8, 18, 32, 32, 13, 2],
+        disc: "GSI Darmstadt (Alemania)", year: "1981",
+        desc: "Nombrado en honor al físico danés Niels Bohr, creador del modelo atómico cuántico de órbitas discretas."
+      },
+      {
+        num: 108, sym: "Hs", name: "Hassio", latin: "Hassium", mass: 269, 
+        cat: "transition-metal", group: 8, period: 7, block: "d", phase: "synthetic",
+        density: 40.7, melt: null, boil: null, eneg: null, rad: null,
+        ox: "+8", config: "[Rn] 5f¹⁴ 6d⁶ 7s²", shells: [2, 8, 18, 32, 32, 14, 2],
+        disc: "GSI Darmstadt (Alemania)", year: "1984",
+        desc: "Nombrado en honor al estado alemán de Hesse (Hassia en latín). Se ha demostrado que forma un tetróxido gaseoso muy volátil (HsO₄) análogo al osmio."
+      },
+      {
+        num: 109, sym: "Mt", name: "Meitnerio", latin: "Meitnerium", mass: 278, 
+        cat: "transition-metal", group: 9, period: 7, block: "d", phase: "synthetic",
+        density: 37.4, melt: null, boil: null, eneg: null, rad: null,
+        ox: "+3", config: "[Rn] 5f¹⁴ 6d⁷ 7s²", shells: [2, 8, 18, 32, 32, 15, 2],
+        disc: "GSI Darmstadt (Alemania)", year: "1982",
+        desc: "Nombrado en honor a la física austríaca Lise Meitner, codescubridora de la fisión nuclear que no recibió injustamente el Premio Nobel en su época."
+      },
+      {
+        num: 110, sym: "Ds", name: "Darmstatio", latin: "Darmstadtium", mass: 281, 
+        cat: "transition-metal", group: 10, period: 7, block: "d", phase: "synthetic",
+        density: 34.8, melt: null, boil: null, eneg: null, rad: null,
+        ox: "+2, +4", config: "[Rn] 5f¹⁴ 6d⁸ 7s²", shells: [2, 8, 18, 32, 32, 16, 2],
+        disc: "GSI Darmstadt (Alemania)", year: "1994",
+        desc: "Nombrado en honor a la ciudad alemana de Darmstadt, donde se encuentra el prestigioso centro de investigación de iones pesados GSI."
+      },
+      {
+        num: 111, sym: "Rg", name: "Roentgenio", latin: "Roentgenium", mass: 282, 
+        cat: "transition-metal", group: 11, period: 7, block: "d", phase: "synthetic",
+        density: 28.7, melt: null, boil: null, eneg: null, rad: null,
+        ox: "+3", config: "[Rn] 5f¹⁴ 6d⁹ 7s²", shells: [2, 8, 18, 32, 32, 17, 2],
+        disc: "GSI Darmstadt (Alemania)", year: "1994",
+        desc: "Nombrado en honor a Wilhelm Conrad Röntgen, descubridor de los rayos X y primer galardonado con el Premio Nobel de Física en 1901."
+      },
+      {
+        num: 112, sym: "Cn", name: "Copernicio", latin: "Copernicium", mass: 285, 
+        cat: "transition-metal", group: 12, period: 7, block: "d", phase: "synthetic",
+        density: 23.7, melt: 283, boil: 340, eneg: null, rad: null,
+        ox: "+2", config: "[Rn] 5f¹⁴ 6d¹⁰ 7s²", shells: [2, 8, 18, 32, 32, 18, 2],
+        disc: "GSI Darmstadt (Alemania)", year: "1996",
+        desc: "Nombrado en honor al astrónomo Nicolás Copérnico. Debido a fuertes efectos relativistas en sus electrones, se predice que se comporta casi como un gas noble volátil a temperatura ambiente."
+      },
+      {
+        num: 113, sym: "Nh", name: "Nihonio", latin: "Nihonium", mass: 286, 
+        cat: "post-transition", group: 13, period: 7, block: "p", phase: "synthetic",
+        density: 16.0, melt: 700, boil: 1400, eneg: null, rad: null,
+        ox: "+1", config: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹", shells: [2, 8, 18, 32, 32, 18, 3],
+        disc: "RIKEN (Japón)", year: "2004",
+        desc: "El primer elemento de la tabla periódica descubierto en un país de Asia (Nihon es una de las formas de decir Japón en japonés)."
+      },
+      {
+        num: 114, sym: "Fl", name: "Flerovio", latin: "Flerovium", mass: 289, 
+        cat: "post-transition", group: 14, period: 7, block: "p", phase: "synthetic",
+        density: 14.0, melt: 200, boil: 380, eneg: null, rad: null,
+        ox: "+2", config: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²", shells: [2, 8, 18, 32, 32, 18, 4],
+        disc: "JINR / Lawrence Livermore Lab", year: "1998",
+        desc: "Nombrado en honor al Laboratorio Flerov de Reacciones Nucleares. Se encuentra cerca de la hipotética 'isla de estabilidad' nuclear."
+      },
+      {
+        num: 115, sym: "Mc", name: "Moscovio", latin: "Moscovium", mass: 290, 
+        cat: "post-transition", group: 15, period: 7, block: "p", phase: "synthetic",
+        density: 13.5, melt: 670, boil: 1400, eneg: null, rad: null,
+        ox: "+1, +3", config: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³", shells: [2, 8, 18, 32, 32, 18, 5],
+        disc: "JINR / Lawrence Livermore Lab", year: "2003",
+        desc: "Nombrado en honor a la región y óblast de Moscú, donde se ubican las instalaciones de investigación nuclear de Dubna."
+      },
+      {
+        num: 116, sym: "Lv", name: "Livermorio", latin: "Livermorium", mass: 293, 
+        cat: "post-transition", group: 16, period: 7, block: "p", phase: "synthetic",
+        density: 12.9, melt: 700, boil: 1100, eneg: null, rad: null,
+        ox: "+2", config: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴", shells: [2, 8, 18, 32, 32, 18, 6],
+        disc: "JINR / Lawrence Livermore Lab", year: "2000",
+        desc: "Nombrado en honor a la ciudad de Livermore (California) y su Laboratorio Nacional Lawrence Livermore."
+      },
+      {
+        num: 117, sym: "Ts", name: "Teneso", latin: "Tennessine", mass: 294, 
+        cat: "halogen", group: 17, period: 7, block: "p", phase: "synthetic",
+        density: 7.2, melt: 723, boil: 883, eneg: null, rad: null,
+        ox: "-1, +1", config: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵", shells: [2, 8, 18, 32, 32, 18, 7],
+        disc: "JINR / Oak Ridge / Vanderbilt", year: "2010",
+        desc: "Nombrado en honor al estado de Tennessee por las contribuciones del Laboratorio Nacional Oak Ridge en la producción del blanco de berkelio."
+      },
+      {
+        num: 118, sym: "Og", name: "Oganesón", latin: "Oganesson", mass: 294, 
+        cat: "noble-gas", group: 18, period: 7, block: "p", phase: "synthetic",
+        density: 5.0, melt: 325, boil: 350, eneg: null, rad: null,
+        ox: "0, +2, +4", config: "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶", shells: [2, 8, 18, 32, 32, 18, 8],
+        disc: "JINR / Lawrence Livermore Lab", year: "2002",
+        desc: "El elemento de mayor número atómico y masa conocido en el universo. Nombrado en honor al científico Yuri Oganessian. Debido a efectos relativistas cuánticos, los científicos teorizan que es un sólido superconductor semiconductor en lugar de un gas."
+      }
+    ];
+
+    /* ==========================================================================
+       2. METADATOS Y TRADUCCIONES DE CATEGORÍAS
+       ========================================================================== */
+    const CATEGORIES = {
+      "nonmetal": { name: "No metal reactivo", color: "#38bdf8" },
+      "noble-gas": { name: "Gas noble", color: "#c084fc" },
+      "alkali-metal": { name: "Metal alcalino", color: "#f87171" },
+      "alkaline-earth": { name: "Alcalinotérreo", color: "#fb923c" },
+      "metalloid": { name: "Metaloide", color: "#2dd4bf" },
+      "halogen": { name: "Halógeno", color: "#a3e635" },
+      "transition-metal": { name: "Metal de transición", color: "#facc15" },
+      "post-transition": { name: "Metal post-transición", color: "#60a5fa" },
+      "lanthanide": { name: "Lantánido", color: "#f472b6" },
+      "actinide": { name: "Actínido", color: "#fb7185" },
+      "unknown": { name: "Desconocido / Sintético", color: "#94a3b8" }
+    };
+
+    const BLOCKS = {
+      "s": { name: "Bloque s (orbital s)", color: "#f87171" },
+      "p": { name: "Bloque p (orbital p)", color: "#38bdf8" },
+      "d": { name: "Bloque d (orbital d)", color: "#facc15" },
+      "f": { name: "Bloque f (orbital f)", color: "#f472b6" }
+    };
+
+    const STATES = {
+      "solid": { name: "Sólido", color: "#38bdf8" },
+      "liquid": { name: "Líquido", color: "#34d399" },
+      "gas": { name: "Gas", color: "#fbbf24" },
+      "synthetic": { name: "Sintético / Radiactivo", color: "#a855f7" }
+    };
+
+    /* ==========================================================================
+       3. ESTADO DE LA APLICACIÓN
+       ========================================================================== */
+    const state = {
+      activeViewMode: 'category', // 'category' | 'block' | 'state'
+      selectedCategory: null,
+      selectedState: 'all',
+      searchQuery: '',
+      currentTempK: 298,
+      selectedElementNumber: null
+    };
+
+    /* ==========================================================================
+       4. RENDERIZADO DE LA TABLA PERIÓDICA
+       ========================================================================== */
+    const tableGrid = document.getElementById('periodicTableGrid');
+    const legendContainer = document.getElementById('legendContainer');
+
+    function getElementColor(el) {
+      if (state.activeViewMode === 'block') {
+        return BLOCKS[el.block]?.color || '#94a3b8';
+      }
+      if (state.activeViewMode === 'state') {
+        const dynamicPhase = calculatePhaseAtTemp(el, state.currentTempK);
+        return STATES[dynamicPhase]?.color || '#94a3b8';
+      }
+      // Modo Categoría por defecto
+      return CATEGORIES[el.cat]?.color || '#94a3b8';
+    }
+
+    function calculatePhaseAtTemp(el, tempK) {
+      if (el.phase === 'synthetic' && !el.melt && !el.boil) return 'synthetic';
+      if (el.melt && tempK < el.melt) return 'solid';
+      if (el.melt && el.boil && tempK >= el.melt && tempK < el.boil) return 'liquid';
+      if (el.boil && tempK >= el.boil) return 'gas';
+      return el.phase;
+    }
+
+    function renderPeriodicTable() {
+      tableGrid.innerHTML = '';
+
+      // Organizamos elementos en la cuadrícula de 18 cols x 10 rows
+      ELEMENTS.forEach(el => {
+        let gridRow, gridCol;
+
+        // Lantánidos (57-71) van en la fila 9 (cols 4 a 18)
+        if (el.num >= 57 && el.num <= 71) {
+          gridRow = 9;
+          gridCol = el.num - 57 + 4;
+        }
+        // Actínidos (89-103) van en la fila 10 (cols 4 a 18)
+        else if (el.num >= 89 && el.num <= 103) {
+          gridRow = 10;
+          gridCol = el.num - 89 + 4;
+        }
+        // Elementos regulares
+        else {
+          gridRow = el.period;
+          gridCol = el.group;
+        }
+
+        const color = getElementColor(el);
+        const dynamicPhase = calculatePhaseAtTemp(el, state.currentTempK);
+        const stateColor = STATES[dynamicPhase]?.color || 'transparent';
+
+        const cell = document.createElement('div');
+        cell.className = 'element-cell';
+        cell.id = `el-cell-${el.num}`;
+        cell.style.gridRow = gridRow;
+        cell.style.gridColumn = gridCol;
+        cell.style.setProperty('--element-color', color);
+        cell.style.setProperty('--state-indicator-color', stateColor);
+        cell.setAttribute('role', 'button');
+        cell.setAttribute('tabindex', '0');
+        cell.setAttribute('aria-label', `${el.name}, símbolo ${el.sym}, número atómico ${el.num}`);
+
+        cell.innerHTML = `
+          <div class="cell-top">
+            <span class="atomic-number">${el.num}</span>
+            <span class="atomic-mass-short">${el.mass}</span>
+          </div>
+          <div class="cell-center">
+            <span class="chemical-symbol">${el.sym}</span>
+          </div>
+          <div class="cell-bottom">
+            <span class="element-name">${el.name}</span>
+          </div>
+          <span class="state-indicator" title="Fase a temp actual: ${STATES[dynamicPhase]?.name || 'N/A'}"></span>
+        `;
+
+        cell.addEventListener('click', () => openElementModal(el.num));
+        cell.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openElementModal(el.num);
+          }
+        });
+
+        tableGrid.appendChild(cell);
+      });
+
+      // Insertar marcadores de referencia para series Lantánidos y Actínidos en la tabla principal
+      const lanthanideMarker = document.createElement('div');
+      lanthanideMarker.className = 'series-marker';
+      lanthanideMarker.style.gridRow = '6';
+      lanthanideMarker.style.gridColumn = '3';
+      lanthanideMarker.style.setProperty('--series-color', CATEGORIES['lanthanide'].color);
+      lanthanideMarker.innerHTML = `
+        <span class="range">57-71</span>
+        <span class="label">La-Lu</span>
+      `;
+      lanthanideMarker.addEventListener('click', () => filterByCategory('lanthanide'));
+      tableGrid.appendChild(lanthanideMarker);
+
+      const actinideMarker = document.createElement('div');
+      actinideMarker.className = 'series-marker';
+      actinideMarker.style.gridRow = '7';
+      actinideMarker.style.gridColumn = '3';
+      actinideMarker.style.setProperty('--series-color', CATEGORIES['actinide'].color);
+      actinideMarker.innerHTML = `
+        <span class="range">89-103</span>
+        <span class="label">Ac-Lr</span>
+      `;
+      actinideMarker.addEventListener('click', () => filterByCategory('actinide'));
+      tableGrid.appendChild(actinideMarker);
+
+      // Espaciador estético entre la tabla principal y las series inferiores
+      const spacer = document.createElement('div');
+      spacer.className = 'grid-spacer';
+      spacer.style.gridRow = '8';
+      spacer.style.gridColumn = '1 / span 18';
+      tableGrid.appendChild(spacer);
+
+      applyFilters();
+    }
+
+    /* ==========================================================================
+       5. RENDERIZADO DE LEYENDA DINÁMICA
+       ========================================================================== */
+    function renderLegend() {
+      legendContainer.innerHTML = '';
+      let items = [];
+
+      if (state.activeViewMode === 'category') {
+        items = Object.entries(CATEGORIES).map(([key, data]) => ({
+          key,
+          name: data.name,
+          color: data.color,
+          isActive: state.selectedCategory === key
+        }));
+      } else if (state.activeViewMode === 'block') {
+        items = Object.entries(BLOCKS).map(([key, data]) => ({
+          key,
+          name: data.name,
+          color: data.color,
+          isActive: state.selectedCategory === key
+        }));
+      } else if (state.activeViewMode === 'state') {
+        items = Object.entries(STATES).map(([key, data]) => ({
+          key,
+          name: data.name,
+          color: data.color,
+          isActive: state.selectedState === key
+        }));
+      }
+
+      items.forEach(item => {
+        const el = document.createElement('div');
+        el.className = `legend-item ${item.isActive ? 'active' : ''}`;
+        el.innerHTML = `
+          <span class="legend-color-box" style="background-color: ${item.color};"></span>
+          <span>${item.name}</span>
+        `;
+        el.addEventListener('click', () => {
+          if (state.activeViewMode === 'category' || state.activeViewMode === 'block') {
+            filterByCategory(state.selectedCategory === item.key ? null : item.key);
+          } else {
+            filterByState(state.selectedState === item.key ? 'all' : item.key);
+          }
+        });
+        legendContainer.appendChild(el);
+      });
+    }
+
+    /* ==========================================================================
+       6. LÓGICA DE FILTRADO Y BÚSQUEDA
+       ========================================================================== */
+    function applyFilters() {
+      const query = state.searchQuery.trim().toLowerCase();
+      let matchCount = 0;
+
+      ELEMENTS.forEach(el => {
+        const cell = document.getElementById(`el-cell-${el.num}`);
+        if (!cell) return;
+
+        let matchesSearch = true;
+        if (query) {
+          matchesSearch = 
+            el.name.toLowerCase().includes(query) ||
+            el.sym.toLowerCase().includes(query) ||
+            el.num.toString() === query ||
+            (el.latin && el.latin.toLowerCase().includes(query));
+        }
+
+        let matchesCategory = true;
+        if (state.selectedCategory) {
+          if (state.activeViewMode === 'category') {
+            matchesCategory = el.cat === state.selectedCategory;
+          } else if (state.activeViewMode === 'block') {
+            matchesCategory = el.block === state.selectedCategory;
+          }
+        }
+
+        let matchesState = true;
+        if (state.selectedState !== 'all') {
+          const dynamicPhase = calculatePhaseAtTemp(el, state.currentTempK);
+          matchesState = dynamicPhase === state.selectedState;
+        }
+
+        const isVisible = matchesSearch && matchesCategory && matchesState;
+
+        if (isVisible) {
+          cell.classList.remove('dimmed');
+          if (query) {
+            cell.classList.add('highlighted');
+          } else {
+            cell.classList.remove('highlighted');
+          }
+          matchCount++;
+        } else {
+          cell.classList.add('dimmed');
+          cell.classList.remove('highlighted');
+        }
+      });
+    }
+
+    function filterByCategory(categoryKey) {
+      state.selectedCategory = categoryKey;
+      renderLegend();
+      applyFilters();
+    }
+
+    function filterByState(stateKey) {
+      state.selectedState = stateKey;
+      document.querySelectorAll('.state-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.state === stateKey);
+      });
+      renderLegend();
+      applyFilters();
+    }
+
+    /* ==========================================================================
+       7. MODELO ATÓMICO DE BOHR (CANVAS ANIMADO)
+       ========================================================================== */
+    let bohrAnimId = null;
+    let bohrAngle = 0;
+
+    function drawBohrModel(el) {
+      const canvas = document.getElementById('bohrCanvas');
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width;
+      const height = canvas.height;
+      const centerX = width / 2;
+      const centerY = height / 2;
+
+      if (bohrAnimId) cancelAnimationFrame(bohrAnimId);
+
+      const shells = el.shells || [1];
+      const maxRadius = 95;
+      const minRadius = 26;
+      const step = shells.length > 1 ? (maxRadius - minRadius) / (shells.length - 1) : 0;
+      const catColor = CATEGORIES[el.cat]?.color || '#38bdf8';
+
+      function renderFrame() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Núcleo atómico central brillante
+        const nucleusGrad = ctx.createRadialGradient(centerX, centerY, 2, centerX, centerY, 14);
+        nucleusGrad.addColorStop(0, '#ffffff');
+        nucleusGrad.addColorStop(0.5, catColor);
+        nucleusGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        
+        ctx.fillStyle = nucleusGrad;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Órbitas electrónicas
+        shells.forEach((electronCount, shellIndex) => {
+          const orbitRadius = minRadius + (shellIndex * step);
+
+          // Anillo de órbita
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, orbitRadius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Electrones en la órbita con rotación
+          const speed = (shellIndex + 1) * 0.015;
+          const currentShellAngle = bohrAngle * (shellIndex % 2 === 0 ? 1 : -1) * speed;
+
+          for (let i = 0; i < electronCount; i++) {
+            const electronAngle = currentShellAngle + (i * (Math.PI * 2 / electronCount));
+            const ex = centerX + Math.cos(electronAngle) * orbitRadius;
+            const ey = centerY + Math.sin(electronAngle) * orbitRadius;
+
+            // Halo del electrón
+            ctx.fillStyle = catColor;
+            ctx.beginPath();
+            ctx.arc(ex, ey, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Centro del electrón
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex, ey, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        bohrAngle += 0.8;
+        bohrAnimId = requestAnimationFrame(renderFrame);
+      }
+
+      renderFrame();
+    }
+
+    /* ==========================================================================
+       8. MODAL DE DETALLES
+       ========================================================================== */
+    const modalBackdrop = document.getElementById('elementModal');
+    const modalContainer = document.getElementById('modalContainer');
+
+    function openElementModal(atomicNumber) {
+      const el = ELEMENTS.find(e => e.num === atomicNumber);
+      if (!el) return;
+
+      state.selectedElementNumber = atomicNumber;
+      const catData = CATEGORIES[el.cat] || CATEGORIES['unknown'];
+      const color = catData.color;
+
+      // Actualizar variables de color temático en el modal
+      modalContainer.style.setProperty('--modal-border-color', color);
+      modalContainer.style.setProperty('--modal-glow-color', `${color}40`);
+      modalContainer.style.setProperty('--modal-badge-bg', `${color}25`);
+
+      // Rellenar información del elemento
+      document.getElementById('modalNumber').textContent = el.num;
+      document.getElementById('modalSymbol').textContent = el.sym;
+      document.getElementById('modalName').textContent = el.name;
+      document.getElementById('modalLatinName').textContent = el.latin ? `(${el.latin})` : '';
+
+      document.getElementById('modalCategoryBadge').textContent = catData.name;
+      document.getElementById('modalBlockBadge').textContent = `Bloque ${el.block}`;
+      
+      const dynamicPhase = calculatePhaseAtTemp(el, 298.15);
+      document.getElementById('modalStateBadge').textContent = `${STATES[dynamicPhase]?.name || el.phase} a 25°C`;
+
+      document.getElementById('modalElectronConfig').textContent = el.config || 'N/A';
+      document.getElementById('modalAtomicMass').textContent = el.mass ? `${el.mass} u` : 'Desconocida';
+      document.getElementById('modalElectronegativity').textContent = el.eneg !== null ? el.eneg : 'N/A (Sin datos)';
+      document.getElementById('modalAtomicRadius').textContent = el.rad ? `${el.rad} pm` : 'N/A';
+      document.getElementById('modalOxidationStates').textContent = el.ox || 'N/A';
+      document.getElementById('modalGroupPeriod').textContent = `${el.group ? `Grupo ${el.group}` : 'Serie aislada'}, Período ${el.period}`;
+      document.getElementById('modalDensity').textContent = el.density ? `${el.density} ${el.phase === 'gas' ? 'g/L' : 'g/cm³'}` : 'N/A';
+
+      // Datos térmicos
+      document.getElementById('modalMeltingPoint').textContent = el.melt ? `${el.melt} K (${(el.melt - 273.15).toFixed(2)} °C)` : 'Desconocido';
+      document.getElementById('modalBoilingPoint').textContent = el.boil ? `${el.boil} K (${(el.boil - 273.15).toFixed(2)} °C)` : 'Desconocido';
+
+      // Historia y descripción
+      document.getElementById('modalDiscoverer').textContent = el.disc || 'Desconocido';
+      document.getElementById('modalYear').textContent = el.year || 'Antigüedad';
+      document.getElementById('modalDescription').textContent = el.desc || 'No hay información adicional disponible.';
+      document.getElementById('modalShellsInfo').textContent = `Electrones por capa: [${el.shells.join(', ')}]`;
+
+      // Iniciar animación de Bohr
+      drawBohrModel(el);
+
+      // Mostrar modal
+      modalBackdrop.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeElementModal() {
+      modalBackdrop.classList.remove('active');
+      document.body.style.overflow = '';
+      if (bohrAnimId) {
+        cancelAnimationFrame(bohrAnimId);
+        bohrAnimId = null;
+      }
+    }
+
+    function navigateModal(direction) {
+      if (!state.selectedElementNumber) return;
+      let nextNum = state.selectedElementNumber + direction;
+      if (nextNum < 1) nextNum = 118;
+      if (nextNum > 118) nextNum = 1;
+      openElementModal(nextNum);
+    }
+
+    /* ==========================================================================
+       9. EVENT LISTENERS Y CONFIGURACIÓN INICIAL
+       ========================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Render inicial
+      renderPeriodicTable();
+      renderLegend();
+
+      // 2. Búsqueda en tiempo real
+      const searchInput = document.getElementById('searchInput');
+      const searchClearBtn = document.getElementById('searchClearBtn');
+
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        searchClearBtn.style.display = state.searchQuery ? 'block' : 'none';
+        applyFilters();
+      });
+
+      searchClearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        searchClearBtn.style.display = 'none';
+        applyFilters();
+        searchInput.focus();
+      });
+
+      // Atajo de teclado '/' para enfocar búsqueda
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchInput && !modalBackdrop.classList.contains('active')) {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      // 3. Modos de Color (Categoría vs Bloque vs Estado)
+      document.querySelectorAll('.view-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.view-mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.activeViewMode = btn.dataset.mode;
+          state.selectedCategory = null;
+          renderPeriodicTable();
+          renderLegend();
+        });
+      });
+
+      // 4. Filtros de Estado
+      document.querySelectorAll('.state-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterByState(btn.dataset.state);
+        });
+      });
+
+      // 5. Slider de Temperatura Interactiva
+      const tempSlider = document.getElementById('tempSlider');
+      const tempDisplay = document.getElementById('tempDisplay');
+
+      tempSlider.addEventListener('input', (e) => {
+        const valK = parseInt(e.target.value, 10);
+        state.currentTempK = valK;
+        const valC = (valK - 273.15).toFixed(0);
+        tempDisplay.textContent = `${valK} K (${valC > 0 ? '+' : ''}${valC}°C)`;
+        
+        renderPeriodicTable();
+      });
+
+      // 6. Eventos del Modal
+      document.getElementById('modalCloseBtn').addEventListener('click', closeElementModal);
+      document.getElementById('modalPrevBtn').addEventListener('click', () => navigateModal(-1));
+      document.getElementById('modalNextBtn').addEventListener('click', () => navigateModal(1));
+
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeElementModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!modalBackdrop.classList.contains('active')) return;
+        if (e.key === 'Escape') closeElementModal();
+        if (e.key === 'ArrowLeft') navigateModal(-1);
+        if (e.key === 'ArrowRight') navigateModal(1);
+      });
+    });
+  </script>
+</body>
+</html>
